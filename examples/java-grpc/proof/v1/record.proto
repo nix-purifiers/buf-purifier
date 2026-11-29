@@ -1,0 +1,8 @@
+syntax = "proto3";
+package proof.v1;
+option java_package = "proof";
+option java_multiple_files = true;
+option java_outer_classname = "RecordProto";
+message Request { int32 value = 1; }
+message Reply { int32 answer = 1; }
+service Record { rpc Compute(Request) returns (Reply); }

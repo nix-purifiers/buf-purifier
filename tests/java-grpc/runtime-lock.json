@@ -1,0 +1,161 @@
+{
+  "files": {
+    "com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.jar": "ba734e1e84c09d615af6a09d33034b4f0442f8772dec120efb376d86a565ae15",
+    "com/google/android/annotations/4.1.1.4/annotations-4.1.1.4.pom": "e4bb54753c36a27a0e5d70154a5034fedd8feac4282295034bfd483d6c7aae78",
+    "com/google/api/grpc/proto-google-common-protos/2.64.1/proto-google-common-protos-2.64.1.jar": "beb8107f340dc0bb04bf40d1a61631a21e450c58aad93c160959f0292136d99f",
+    "com/google/api/grpc/proto-google-common-protos/2.64.1/proto-google-common-protos-2.64.1.pom": "91229d3dfc4f63b38790a22152dfcaa2e370228d21af4265cf9eda8f70a68459",
+    "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.jar": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7",
+    "com/google/code/findbugs/jsr305/3.0.2/jsr305-3.0.2.pom": "19889dbdf1b254b2601a5ee645b8147a974644882297684c798afe5d63d78dfe",
+    "com/google/code/gson/gson-parent/2.14.0/gson-parent-2.14.0.pom": "82b0f6694c5758ab8bb07e05630208d50f589d4b5e04fd0a046d59cdf7ba3d1d",
+    "com/google/code/gson/gson/2.14.0/gson-2.14.0.jar": "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f",
+    "com/google/code/gson/gson/2.14.0/gson-2.14.0.pom": "1fa0122c0e3733192642861c36be4c6f799a795327a23bdd2922691b6e9ba480",
+    "com/google/errorprone/error_prone_annotations/2.47.0/error_prone_annotations-2.47.0.pom": "d80c889a4a6f711f6945fbee79e05ec247b178a567e9d5abf58eb26ebf0a0752",
+    "com/google/errorprone/error_prone_annotations/2.48.0/error_prone_annotations-2.48.0.pom": "189e09ad0489c325e90daaa9d5c8f406330602fa366609bca07cbcdad03ab9da",
+    "com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.jar": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+    "com/google/errorprone/error_prone_annotations/2.50.0/error_prone_annotations-2.50.0.pom": "71a0680d277324bab46bec4b00f6f111c1b794a931d0d8cda79bcb9246982f92",
+    "com/google/errorprone/error_prone_parent/2.47.0/error_prone_parent-2.47.0.pom": "2368a990c7a63095e1d0d44459d5a4092f0eb31f8562bd12cdf0e1c877b6a685",
+    "com/google/errorprone/error_prone_parent/2.48.0/error_prone_parent-2.48.0.pom": "b33fa8a45c9f1794a5008c0b2d83a84eb28b5d0117a6d156f003f9f09be7410f",
+    "com/google/errorprone/error_prone_parent/2.50.0/error_prone_parent-2.50.0.pom": "abf45a019db125b50ff55134ec2af94ae3519761038adf0a60b9bd7b4b8b6254",
+    "com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.jar": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+    "com/google/guava/failureaccess/1.0.3/failureaccess-1.0.3.pom": "c54beff37f6d42d43e14722d54a522c9ad51ef97fc5b79277e62a3ebf882f3bb",
+    "com/google/guava/guava-parent/26.0-android/guava-parent-26.0-android.pom": "f8698ab46ca996ce889c1afc8ca4f25eb8ac6b034dc898d4583742360016cc04",
+    "com/google/guava/guava-parent/33.4.0-android/guava-parent-33.4.0-android.pom": "7220ede61026596fbc720ee4b93246fa2d14f328058532b59ef053de397c7d83",
+    "com/google/guava/guava-parent/33.6.0-android/guava-parent-33.6.0-android.pom": "05841855f91ceaf1cf5354ab3c3792cf1aab10cf5b4cb2be75dc075601d82f07",
+    "com/google/guava/guava/33.6.0-android/guava-33.6.0-android.jar": "9532ca9ba8aceb4cd2067171f981c799988b7f5844e3e274811a3bb757034bc4",
+    "com/google/guava/guava/33.6.0-android/guava-33.6.0-android.pom": "37f12cdff04a49e96a4ae1e48d526bbc486cff151a12fe9812d68a49698b8ed9",
+    "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99",
+    "com/google/guava/listenablefuture/9999.0-empty-to-avoid-conflict-with-guava/listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.pom": "18d4b1db26153d4e55079ce1f76bb1fe05cdb862ef9954a88cbcc4ff38b8679b",
+    "com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.jar": "84d3a150518485f8140ea99b8a985656749629f6433c92b80c75b36aba3b099b",
+    "com/google/j2objc/j2objc-annotations/3.1/j2objc-annotations-3.1.pom": "14570838500034fc1b47c8205ce1c9d6b255c1ccdd2d1afdcdcbf75e89b24a33",
+    "com/google/protobuf/protobuf-bom/3.25.8/protobuf-bom-3.25.8.pom": "fc8815a15117683c6427a62371bd70cf0045da299e5c78ee75ff8752b4626deb",
+    "com/google/protobuf/protobuf-bom/3.25.9/protobuf-bom-3.25.9.pom": "f1854333f37366fc8c0d9bcdaedb25b9ddb35c4194bcb207ad1577a703709994",
+    "com/google/protobuf/protobuf-bom/4.36.2/protobuf-bom-4.36.2.pom": "d6592abaa335e02502854e23f5425a6af4abfaa580ad44dd63d2a07f6a396645",
+    "com/google/protobuf/protobuf-java/3.25.8/protobuf-java-3.25.8.pom": "67371c5eb54bcaca85ec44c52504e38b3de05123ee98d3b1ed9dd5355fe9f08d",
+    "com/google/protobuf/protobuf-java/3.25.9/protobuf-java-3.25.9.pom": "4c98acedff42655c542276f4025a16a26aa213decb2fbb925f20886d67ce38b6",
+    "com/google/protobuf/protobuf-parent/3.25.8/protobuf-parent-3.25.8.pom": "c2e325e90c92738b7d110325b528f8a65ebf17a202bf65f6fc7380ce9ce65868",
+    "com/google/protobuf/protobuf-parent/3.25.9/protobuf-parent-3.25.9.pom": "282901964ad02fb63f29fefbd963457c2a5dd48cff0008aef7b29a77676e2804",
+    "com/google/protobuf/protobuf-parent/4.36.2/protobuf-parent-4.36.2.pom": "aca76fe571fc9045367d14e45a6fad85e2a6b8f1f5b411d2a386df089e2111b2",
+    "io/grpc/grpc-api/1.85.1/grpc-api-1.85.1.jar": "159371ce7ecb1de72f910571436f7866baa595c820271fcb930961212b7c6363",
+    "io/grpc/grpc-api/1.85.1/grpc-api-1.85.1.pom": "a598d6955d8499ab5e6291c3d2eb40cc018795331fbd88cb319134434028112b",
+    "io/grpc/grpc-context/1.85.1/grpc-context-1.85.1.jar": "44a5f4986a2dd4b791eecb3b0dc6ed1f1305599b4b24e790bd422101560686d2",
+    "io/grpc/grpc-context/1.85.1/grpc-context-1.85.1.pom": "48254e0cfae18187dabb5226c2618d1fc208a8ebde7172b1a5e8f8ff986527c0",
+    "io/grpc/grpc-core/1.85.1/grpc-core-1.85.1.jar": "f84e7108e027405aa10cd6baae38ef5f4c1610d2ba76201517b36ae166c8e837",
+    "io/grpc/grpc-core/1.85.1/grpc-core-1.85.1.pom": "d47fa188604f6cb144a46a7d40aa7b7d6ae30806a0fa100b70cd3fbdb48e847f",
+    "io/grpc/grpc-inprocess/1.85.1/grpc-inprocess-1.85.1.jar": "df541e3b72da2aca409843e3ec34be85daa166d07e3a0982dd0e5bd0507f19cb",
+    "io/grpc/grpc-inprocess/1.85.1/grpc-inprocess-1.85.1.pom": "9ab04a4490265e5be7f7a36385cc9f9098a5b156088791a78dcba5b95fb1f689",
+    "io/grpc/grpc-protobuf-lite/1.85.1/grpc-protobuf-lite-1.85.1.jar": "4d93f01cf105edb879a2ec49cf39a370a2603af46d264b4d5cab645289fc8ecb",
+    "io/grpc/grpc-protobuf-lite/1.85.1/grpc-protobuf-lite-1.85.1.pom": "71b4e8d4cf47824bf0230a0d3431d5f4420eac8dcfdc8a4ea15198acabf328a8",
+    "io/grpc/grpc-protobuf/1.85.1/grpc-protobuf-1.85.1.jar": "08bc136b79e93f8030e167444960fd3fd80fc5423a178a84a32cbdd02de75e55",
+    "io/grpc/grpc-protobuf/1.85.1/grpc-protobuf-1.85.1.pom": "59557737915f7b9f4ca7a5fa20e22557644ffbbc4a7bb59da12a514d91ed77a2",
+    "io/grpc/grpc-stub/1.85.1/grpc-stub-1.85.1.jar": "755b4dbccbfa3ea68bbd6e8af78ca6997c9b118710e6c194058dd55af1acdbc4",
+    "io/grpc/grpc-stub/1.85.1/grpc-stub-1.85.1.pom": "4387dccec2d22b46e1f412a2ecb052de836839c5eb0b5d801627cada3499a8b7",
+    "io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.jar": "c7b478503ec524e55df19b424d46d27c8a68aeb801664fadd4f069b71f52d0f6",
+    "io/perfmark/perfmark-api/0.27.0/perfmark-api-0.27.0.pom": "22c175c2c1823667630c84e73225767f5970492d8e6cbffb81a6575dba472d26",
+    "org/codehaus/mojo/animal-sniffer-annotations/1.27/animal-sniffer-annotations-1.27.jar": "cfd7e51a828fe6b98bc0dbb99e34900c9e9012322cb9ddd57fd8dd0b02da5e27",
+    "org/codehaus/mojo/animal-sniffer-annotations/1.27/animal-sniffer-annotations-1.27.pom": "e596be247f2d3ef943be65edb0c05334d1996fed5fe0fe5518ff00a50b28c769",
+    "org/codehaus/mojo/animal-sniffer-parent/1.27/animal-sniffer-parent-1.27.pom": "680260a8b94111ec2fcd439287391fdc40340292ba2e3167f8bef0d797003cec",
+    "org/codehaus/mojo/mojo-parent/95/mojo-parent-95.pom": "4fdf1aa46d1fb722e15508b4edeb7b651344c6e29774cd2b76cbec3a84c23a11",
+    "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.jar": "1fad6e6be7557781e4d33729d49ae1cdc8fdda6fe477bb0cc68ce351eafdfbab",
+    "org/jspecify/jspecify/1.0.0/jspecify-1.0.0.pom": "cdab929a3b95211f43d2090c5e2d0dfe8465960e378bc32b35841dab324433a6",
+    "org/junit/junit-bom/5.14.1/junit-bom-5.14.1.pom": "01b01dfa366550b40ac5760548a7d728b6109d17c451e83864d1e5e0ce862c94",
+    "org/sonatype/oss/oss-parent/7/oss-parent-7.pom": "b51f8867c92b6a722499557fc3a1fdea77bdf9ef574722fe90ce436a29559454",
+    "org/sonatype/oss/oss-parent/9/oss-parent-9.pom": "fb40265f982548212ff82e362e59732b2187ec6f0d80182885c14ef1f982827a"
+  },
+  "modules": [
+    {
+      "group": "com.google.android",
+      "name": "annotations",
+      "version": "4.1.1.4"
+    },
+    {
+      "group": "com.google.api.grpc",
+      "name": "proto-google-common-protos",
+      "version": "2.64.1"
+    },
+    {
+      "group": "com.google.code.findbugs",
+      "name": "jsr305",
+      "version": "3.0.2"
+    },
+    {
+      "group": "com.google.code.gson",
+      "name": "gson",
+      "version": "2.14.0"
+    },
+    {
+      "group": "com.google.errorprone",
+      "name": "error_prone_annotations",
+      "version": "2.50.0"
+    },
+    {
+      "group": "com.google.guava",
+      "name": "failureaccess",
+      "version": "1.0.3"
+    },
+    {
+      "group": "com.google.guava",
+      "name": "guava",
+      "version": "33.6.0-android"
+    },
+    {
+      "group": "com.google.guava",
+      "name": "listenablefuture",
+      "version": "9999.0-empty-to-avoid-conflict-with-guava"
+    },
+    {
+      "group": "com.google.j2objc",
+      "name": "j2objc-annotations",
+      "version": "3.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-api",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-context",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-core",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-inprocess",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-protobuf",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-protobuf-lite",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.grpc",
+      "name": "grpc-stub",
+      "version": "1.85.1"
+    },
+    {
+      "group": "io.perfmark",
+      "name": "perfmark-api",
+      "version": "0.27.0"
+    },
+    {
+      "group": "org.codehaus.mojo",
+      "name": "animal-sniffer-annotations",
+      "version": "1.27"
+    },
+    {
+      "group": "org.jspecify",
+      "name": "jspecify",
+      "version": "1.0.0"
+    }
+  ]
+}
