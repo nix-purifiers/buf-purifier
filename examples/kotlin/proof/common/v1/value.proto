@@ -1,0 +1,5 @@
+syntax = "proto3";
+package proof.common.v1;
+option java_multiple_files = true;
+option csharp_namespace = "Proof.Common";
+message Value { int32 number = 1; }
