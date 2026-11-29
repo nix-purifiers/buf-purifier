@@ -107,6 +107,11 @@ For example, `python -m pip install --no-index --find-links /nix/store/...-pytho
 installs the generated package and its supplied runtime without downloads.
 The existing resource/Java schema views and native Buf outputs remain available.
 
+Set `pythonPackage.grpc = true` to include gRPC client and server stubs in
+the same wheel. The projection supplies the matching `grpcio` runtime and
+its wheel dependencies for offline pip installation. The protobuf and gRPC
+generators use the captured schema tree and the selected Nix SDK.
+
 The check builds imported protovalidate/Envoy schemas, makes the wheel, and
 installs it with ordinary pip despite an available competing Protobuf99 wheel.
 It verifies the exact runtime version, installed module/extension origins and
