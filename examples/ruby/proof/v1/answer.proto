@@ -1,0 +1,8 @@
+syntax = "proto3";
+package proof.v1;
+import "proof/common/v1/value.proto";
+import "google/protobuf/timestamp.proto";
+message Answer {
+  proof.common.v1.Value value = 1;
+  google.protobuf.Timestamp observed = 2;
+}
