@@ -200,6 +200,76 @@ def grpc(out, spec_file):
             "classes": compiled, "jarSha256": sha(target)}
 
 
+def kotlin_grpc(out, spec_file):
+    spec = json.loads(spec_file.read_text())
+    options = spec["options"]
+    java_options = spec["javaGrpcPackage"]
+    image = Path(spec["producer"]) / "image.binpb"
+    stubs = Path(spec["javaStubs"])
+    model = json.loads((stubs / "proof/model.json").read_text())
+    if model["nativeImageSha256"] != sha(image):
+        raise ValueError("Kotlin and Java gRPC stubs need the same Buf descriptor")
+
+    runtime = Path(spec["javaGrpcRuntime"])
+    modules = {
+        (item["group"], item["name"]): item["version"]
+        for item in json.loads((runtime / "purifier-runtime-modules.json").read_text())["modules"]
+    }
+    required = [
+        ("io.grpc", "grpc-kotlin-stub"),
+        ("io.grpc", "grpc-stub"),
+        ("org.jetbrains.kotlin", "kotlin-stdlib"),
+        ("org.jetbrains.kotlinx", "kotlinx-coroutines-core-jvm"),
+    ]
+    if modules.get(required[0]) != spec["pluginVersion"] or any(key not in modules for key in required):
+        raise ValueError("Kotlin gRPC requires generator-matched grpc-kotlin-stub, coroutines and Kotlin stdlib")
+    if modules[("org.jetbrains.kotlin", "kotlin-stdlib")] != spec["kotlinVersion"]:
+        raise ValueError("Kotlin gRPC stdlib must match the selected Kotlin compiler")
+    java_coordinate = tuple(java_options[key] for key in ("groupId", "artifactId", "version"))
+    message_identity = tuple(spec["javaPackage"][key] for key in ("groupId", "artifactId"))
+    identity = options["groupId"], options["artifactId"]
+    if identity in {*modules, java_coordinate[:2], message_identity, ("com.google.protobuf", "protobuf-java")}:
+        raise ValueError("Kotlin gRPC bindings coordinates collide with another publication")
+
+    generated = out / "generated"
+    generated.mkdir()
+    command(out, "protoc-grpckt", [
+        spec["protoc"], "--descriptor_set_in=" + str(image),
+        "--plugin=protoc-gen-grpckt=" + spec["plugin"],
+        "--grpckt_out=" + str(generated), *java_options["entrypoints"],
+    ])
+    sources = sorted(generated.rglob("*.kt"))
+    if not sources:
+        raise ValueError("native Kotlin gRPC generator produced no service stubs")
+
+    classpath = [stubs / "bindings.jar", *map(Path, model["classpath"])]
+    classes = Path("classes")
+    classes.mkdir()
+    command(out, "kotlinc", [
+        spec["kotlinc"], "-no-stdlib", "-no-reflect", "-jvm-target", "17",
+        "-module-name", options["artifactId"], "-cp", ":".join(map(str, classpath)),
+        "-d", classes, *sources,
+    ])
+    compiled = sorted(path.relative_to(classes).as_posix() for path in classes.rglob("*.class"))
+    if not compiled:
+        raise ValueError("Kotlin gRPC compiler produced no classes")
+    for dependency in classpath:
+        with zipfile.ZipFile(dependency) as archive:
+            if set(compiled).intersection(archive.namelist()):
+                raise ValueError(f"generated Kotlin gRPC class shadows a class from {dependency}")
+    target = out / "bindings.jar"
+    command(out, "jar", [spec["jar"], "--create", "--date=1980-01-01T00:00:02Z",
+                         "--file", target, "-C", classes, "."])
+    publish(out, *identity, options["version"], target,
+            [java_coordinate, *((*key, modules[key]) for key in required)])
+    return {
+        "kind": "native-buf-generated-kotlin-grpc", "nativeImageSha256": sha(image),
+        "pluginVersion": spec["pluginVersion"], "classpath": {str(path): sha(path) for path in classpath},
+        "generatedSources": {str(path.relative_to(generated)): sha(path) for path in sources},
+        "classes": compiled, "jarSha256": sha(target),
+    }
+
+
 if __name__ == "__main__":
     try:
         mode, output, *args = sys.argv[1:]
@@ -208,6 +278,8 @@ if __name__ == "__main__":
         paths = list(map(Path, args))
         if mode == "grpc":
             model = grpc(out, *paths)
+        elif mode == "kotlin-grpc":
+            model = kotlin_grpc(out, *paths)
         else:
             model = runtime(out, *paths) if mode == "runtime" else bindings(out, *paths)
             model["javac"] = {"path": args[-2], "version": command(out, "javac-version", [paths[-2], "-version"])}

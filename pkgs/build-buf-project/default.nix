@@ -26,6 +26,7 @@
   javaGrpcRuntime ? null,
   kotlinPackage ? null,
   kotlinRuntime ? null,
+  kotlinGrpcPackage ? null,
   rubyPackage ? null,
   rubyRuntime ? null,
   rubyDependencies ? [ ],
@@ -182,6 +183,7 @@ let
     // lib.optionalAttrs (javaPackage != null) java.projections
     // lib.optionalAttrs (javaGrpcPackage != null) { java-grpc = javaGrpc.projections; }
     // lib.optionalAttrs (kotlinPackage != null) kotlin.projections
+    // lib.optionalAttrs (kotlinGrpcPackage != null) { kotlin-grpc = kotlinGrpc.projections; }
     // lib.optionalAttrs (rubyPackage != null) ruby.projections
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
@@ -223,6 +225,16 @@ let
   kotlin = callPackage ../buf-kotlin-products { } {
     producer = builtProject;
     inherit java kotlinPackage kotlinRuntime;
+  };
+  kotlinGrpc = callPackage ./kotlin-grpc-projections.nix { } {
+    producer = builtProject;
+    inherit
+      javaPackage
+      javaGrpc
+      javaGrpcPackage
+      javaGrpcRuntime
+      kotlinGrpcPackage
+      ;
   };
   csharp = callPackage ../buf-csharp-products { } {
     producer = builtProject;
@@ -276,6 +288,10 @@ assert
   kotlinPackage == null
   || (javaPackage != null && kotlin.validated)
   || throw "buf-purifier: Kotlin bindings require matching javaPackage bindings";
+assert
+  kotlinGrpcPackage == null
+  || (javaGrpcPackage != null && kotlinGrpc.validated)
+  || throw "buf-purifier: Kotlin gRPC stubs require companion javaGrpcPackage stubs";
 assert goPackage == null || golang.validated;
 
 assert cppPackage == null || cpp.validated;
@@ -327,6 +343,7 @@ assert
     };
   }
   // lib.optionalAttrs (javaGrpcPackage != null) { java-grpc-bindings = javaGrpc; }
+  // lib.optionalAttrs (kotlinGrpcPackage != null) { kotlin-grpc-bindings = kotlinGrpc; }
   // lib.optionalAttrs (goPackage != null) {
     go-bindings = golang.generated // {
       projections.go = golang.repository;

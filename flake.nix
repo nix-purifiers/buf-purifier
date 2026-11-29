@@ -142,6 +142,7 @@
           java-generated-v2 = java2.packages.java-bindings;
           java-bindings = import ./tests/java-projections.nix { pkgs = p; };
           java-grpc-bindings = import ./tests/java-grpc-products.nix { pkgs = p; };
+          kotlin-grpc-bindings = import ./tests/kotlin-grpc-products.nix { pkgs = p; };
         }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           swift-bindings = import ./tests/swift-products.nix { pkgs = p; };
