@@ -171,6 +171,35 @@ incorrect output ownership and SDK class collisions. Fresh native captures and
 direct producer/runtime/binding/projection/consumer rebuilds cover replay and
 reproducibility.
 
+## Generated Kotlin DSL packages
+
+Configure both `protoc_builtin: java` and `protoc_builtin: kotlin` in
+`buf.gen.yaml`, with separate output directories under `gen/`. Select the
+Java output with `javaPackage` and the Kotlin output with:
+
+```nix
+kotlinPackage = {
+  groupId = "org.example";
+  artifactId = "schemas-kotlin";
+  version = "1.0.0";
+  sourceDirectory = "gen/kotlin";
+};
+kotlinRuntime = {
+  jar = lockedProtobufKotlinJar;
+  pom = lockedProtobufKotlinPom;
+};
+```
+
+The Kotlin DSL compiles against the Java bindings from the same Buf build
+and the compiler-matched Protobuf runtime. Supply checksum-pinned
+`protobuf-kotlin` JAR and POM artifacts. The projection uses the pinned
+Kotlin toolchain and its standard library.
+
+`packages.kotlin-bindings` exposes the Kotlin JAR and its provenance record.
+The Maven and Ivy views include the Kotlin DSL, generated Java bindings and
+runtime dependencies. Use the immutable coordinates in the repository’s
+`catalog` for an offline build.
+
 ## Generated C# packages
 
 Configure `buf.gen.yaml` to use `protoc_builtin: csharp` with output under
@@ -196,6 +225,57 @@ copied byte for byte.
 containing the generated package and its runtime. Configure Buf to generate
 all schema dependencies needed by the library. The runtime supplies standard
 Protobuf well-known types.
+
+
+## Generated Ruby gems
+
+Configure native `protoc_builtin: ruby` output under `gen/` in
+`buf.gen.yaml`, then select it in `buildBufProject`:
+
+```nix
+rubyPackage = {
+  name = "example-schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/ruby";
+};
+rubyRuntime = lockedGoogleProtobufGem;
+rubyDependencies = [ lockedRakeGem lockedBigdecimalGem ];
+```
+
+Provide the checksum-pinned `google-protobuf` gem matching the selected
+compiler and Ruby platform, and its locked runtime dependencies. The builder
+packages the native generated files with their original require paths.
+Generate the needed schema imports with Buf and use the SDK for standard
+Protobuf well-known types.
+
+`packages.ruby-bindings` contains the generated gem and its provenance.
+`projections.rubygems` exposes an indexed repository. Use its `catalog` to
+select the immutable gem coordinates and install from the projected
+repository with ordinary RubyGems.
+
+## Generated PHP packages
+
+Configure native `protoc_builtin: php` output in `buf.gen.yaml` and
+select that directory in `buildBufProject`:
+
+```nix
+phpPackage = {
+  name = "example/schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/php";
+};
+```
+
+The builder preserves the generated namespaces and packages the matching
+pure PHP runtime from the pinned Protobuf source. Standard well-known
+types come from that runtime. Configure Buf to generate any other imported
+schemas needed by the library.
+
+`packages.php-bindings` contains the archives and their provenance catalog.
+`projections.composer.repository` supports both an artifact-directory
+repository and a `file://` Composer repository. Use the immutable
+coordinates in `projections.composer.catalog` to select the bindings.
+The generated package requires the exact projected Protobuf PHP runtime.
 
 ## Generated Swift packages
 

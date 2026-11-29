@@ -21,6 +21,11 @@
   schemaEntrypoints ? [ ],
   pythonPackage ? null,
   javaPackage ? null,
+  kotlinPackage ? null,
+  kotlinRuntime ? null,
+  rubyPackage ? null,
+  rubyRuntime ? null,
+  rubyDependencies ? [ ],
   goPackage ? null,
   goProjector ? null,
   goDependencies ? [ ],
@@ -33,6 +38,7 @@
   javascriptWebjar ? null,
   csharpPackage ? null,
   csharpRuntime ? null,
+  phpPackage ? null,
   swiftPackage ? null,
   swiftRuntime ? null,
   nativeBuildInputs ? [ ],
@@ -145,11 +151,14 @@ let
       }
     )
     // lib.optionalAttrs (javaPackage != null) java.projections
+    // lib.optionalAttrs (kotlinPackage != null) kotlin.projections
+    // lib.optionalAttrs (rubyPackage != null) ruby.projections
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
     // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; }
     // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; }
+    // lib.optionalAttrs (phpPackage != null) php.projections
     // lib.optionalAttrs (swiftPackage != null) swift.projections;
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
@@ -171,9 +180,21 @@ let
     producer = builtProject;
     inherit javaPackage;
   };
+  kotlin = callPackage ../buf-kotlin-products { } {
+    producer = builtProject;
+    inherit java kotlinPackage kotlinRuntime;
+  };
   csharp = callPackage ../buf-csharp-products { } {
     producer = builtProject;
     inherit csharpPackage csharpRuntime;
+  };
+  ruby = callPackage ../buf-ruby-products { } {
+    producer = builtProject;
+    inherit rubyPackage rubyRuntime rubyDependencies;
+  };
+  php = callPackage ../buf-php-products { } {
+    producer = builtProject;
+    inherit phpPackage;
   };
   swift = callPackage ../buf-swift-products { } {
     producer = builtProject;
@@ -198,6 +219,10 @@ let
       '';
 in
 assert javaPackage == null || java.validated;
+assert
+  kotlinPackage == null
+  || (javaPackage != null && kotlin.validated)
+  || throw "buf-purifier: Kotlin bindings require matching javaPackage bindings";
 assert goPackage == null || golang.validated;
 
 assert cppPackage == null || cpp.validated;
@@ -236,6 +261,11 @@ assert
     };
     java-runtime = java.runtimePackage;
   }
+  // lib.optionalAttrs (kotlinPackage != null) {
+    kotlin-bindings = kotlin.bindings // {
+      inherit (kotlin) projections;
+    };
+  }
   // lib.optionalAttrs (goPackage != null) {
     go-bindings = golang.generated // {
       projections.go = golang.repository;
@@ -245,6 +275,7 @@ assert
     };
   }
   // lib.optionalAttrs (cppPackage != null) { cpp-bindings = cpp.package; }
+  // lib.optionalAttrs (rubyPackage != null) { ruby-bindings = ruby; }
   // lib.optionalAttrs (rustPackage != null) {
     rust-bindings = rust.generated // {
       projections.cargo = rust.repository;
@@ -256,6 +287,7 @@ assert
     };
   }
   // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; }
+  // lib.optionalAttrs (phpPackage != null) { php-bindings = php; }
   // lib.optionalAttrs (swiftPackage != null) { swift-bindings = swift; };
   tests = project;
   inherit release projections;
