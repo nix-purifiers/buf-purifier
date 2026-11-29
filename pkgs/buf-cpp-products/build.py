@@ -2,7 +2,8 @@
 """Generate and compile the captured schema closure with one Protobuf SDK."""
 import hashlib,json,shlex,shutil,subprocess,sys,os,re
 from pathlib import Path
-producer,out,protoc,sdk_include,name,version,compiler,suffix=sys.argv[1:]
+producer,out,protoc,sdk_include,name,version,compiler,suffix,*plugins=sys.argv[1:]
+grpc_plugin = plugins[0] if plugins else None
 producer,out,sdk_include=Path(producer),Path(out),Path(sdk_include)
 schemas=producer/'schemas';generated=out/'generated';generated.mkdir(parents=True)
 sources=[];models=[]
@@ -20,7 +21,11 @@ observed={(m['owner'],m['path']):m for m in models}
 for source in sources:
  dependency=out/'native-dependencies'/Path(source).with_suffix('.d')
  dependency.parent.mkdir(parents=True,exist_ok=True)
- subprocess.run([protoc,'-I'+str(schemas),'-I'+str(sdk_include),'--cpp_out='+str(generated),'--dependency_out='+str(dependency),source],cwd=schemas,check=True)
+ command = [protoc, '-I'+str(schemas), '-I'+str(sdk_include), '--cpp_out='+str(generated),
+            '--dependency_out='+str(dependency)]
+ if grpc_plugin:
+  command += ['--plugin=protoc-gen-grpc='+grpc_plugin, '--grpc_out='+str(generated)]
+ subprocess.run([*command, source], cwd=schemas, check=True)
  raw=dependency.read_text().replace('\\\n',' ')
  for entry in shlex.split(raw.split(':',1)[1]):
   path=Path(entry)
@@ -42,6 +47,10 @@ for source in sources:
   observed[key]=record
 models=[observed[key] for key in sorted(observed)]
 runtime_version=subprocess.check_output(['pkg-config','--modversion','protobuf'],text=True).strip()
+grpc_version = subprocess.check_output(['pkg-config', '--modversion', 'grpc++'], text=True).strip() if grpc_plugin else None
+grpc_find = f'find_package(gRPC {grpc_version} EXACT CONFIG REQUIRED)' if grpc_version else ''
+grpc_link = ' gRPC::grpc++' if grpc_version else ''
+grpc_pc = f', grpc++ = {grpc_version}' if grpc_version else ''
 lib=out/'lib';lib.mkdir();library=lib/('lib'+name+suffix)
 work=Path(os.environ['TMPDIR'])/'cpp-build';work.mkdir()
 cmake_sources='\n'.join('"'+str(p)+'"' for p in sorted(generated.rglob('*.pb.cc')))
@@ -50,10 +59,11 @@ project(BufBindings LANGUAGES CXX)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(Protobuf CONFIG REQUIRED)
+{grpc_find}
 file(WRITE "${{CMAKE_BINARY_DIR}}/protobuf-version.txt" "${{Protobuf_VERSION}}")
 add_library({name} SHARED {cmake_sources})
 target_include_directories({name} PRIVATE "{generated}")
-target_link_libraries({name} PRIVATE protobuf::libprotobuf)
+target_link_libraries({name} PRIVATE protobuf::libprotobuf{grpc_link})
 install(TARGETS {name} LIBRARY DESTINATION lib)
 include(CMakePackageConfigHelpers)
 write_basic_package_version_file("{out}/lib/cmake/{name}/{name}ConfigVersion.cmake" VERSION "{version}" COMPATIBILITY ExactVersion)
@@ -77,13 +87,16 @@ cmake_feature='cxx_std_'+match.group(1)
 shutil.copyfile(work/'build/compile_commands.json',out/'compile_commands.json')
 for header in generated.rglob('*.pb.h'):
  target=out/'include'/header.relative_to(generated);target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(header,target)
-pc=lib/'pkgconfig';pc.mkdir();(pc/(name+'.pc')).write_text(f'prefix={out}\nlibdir=${{prefix}}/lib\nincludedir=${{prefix}}/include\n\nName: {name}\nDescription: Buf captured Protobuf C++ bindings\nVersion: {version}\nRequires: protobuf = {runtime_version}\nLibs: -L${{libdir}} -l{name}\nCflags: {standard} -I${{includedir}}\n')
+pc=lib/'pkgconfig';pc.mkdir();(pc/(name+'.pc')).write_text(f'prefix={out}\nlibdir=${{prefix}}/lib\nincludedir=${{prefix}}/include\n\nName: {name}\nDescription: Buf captured Protobuf C++ bindings\nVersion: {version}\nRequires: protobuf = {runtime_version}{grpc_pc}\nLibs: -L${{libdir}} -l{name}\nCflags: {standard} -I${{includedir}}\n')
 config=lib/'cmake'/name;config.mkdir(parents=True,exist_ok=True)
 (config/(name+'Config.cmake')).write_text(f'''include_guard(GLOBAL)
 include(CMakeFindDependencyMacro)
 find_dependency(Protobuf {cmake_runtime_version} EXACT CONFIG REQUIRED)
+{grpc_find.replace('find_package', 'find_dependency')}
 add_library({name}::{name} SHARED IMPORTED)
-set_target_properties({name}::{name} PROPERTIES IMPORTED_LOCATION "{library}" INTERFACE_INCLUDE_DIRECTORIES "{out}/include" INTERFACE_LINK_LIBRARIES protobuf::libprotobuf INTERFACE_COMPILE_FEATURES {cmake_feature})
+set_target_properties({name}::{name} PROPERTIES IMPORTED_LOCATION "{library}" INTERFACE_INCLUDE_DIRECTORIES "{out}/include" INTERFACE_LINK_LIBRARIES "protobuf::libprotobuf{';gRPC::grpc++' if grpc_version else ''}" INTERFACE_COMPILE_FEATURES {cmake_feature})
 ''')
 model={'name':name,'version':version,'producer':str(producer),'librarySha256':hashlib.sha256(library.read_bytes()).hexdigest(),'abi':'c++','library':str(library.relative_to(out)),'compilerVersion':subprocess.check_output([protoc,'--version'],text=True).strip(),'runtimeVersion':runtime_version,'cmakeRuntimeVersion':cmake_runtime_version,'cxxStandard':standard,'schemas':models,'generated':[{'path':str(p.relative_to(generated)),'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(generated.rglob('*')) if p.is_file()]}
+if grpc_version:
+ model['grpc'] = {'plugin': grpc_plugin, 'runtimeVersion': grpc_version}
 (out/'cpp-products.json').write_text(json.dumps(model,sort_keys=True,indent=2)+'\n')

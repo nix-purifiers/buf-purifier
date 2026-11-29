@@ -437,6 +437,11 @@ CMake. This is a C++ API, with its selected compiler/runtime ABI. It supplies no
 C marshaling wrapper. `cpp-products.json` and `compile_commands.json` retain the
 native generation, schema hashes, SDK versions and compiler commands.
 
+Set `cppPackage.grpc = true` to include C++ client and server stubs for
+services in the captured schemas. The shared library, installed headers,
+pkg-config file, and CMake target expose the bindings and the pinned
+gRPC C++ runtime together.
+
 ## Generated Rust crates
 
 `buildBufProject` accepts an explicit crate name and owned schema entrypoints:
