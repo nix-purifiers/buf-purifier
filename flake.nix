@@ -114,6 +114,7 @@
 
           cpp-bindings = import ./tests/cpp-products.nix { pkgs = p; };
           javascript-bindings = import ./tests/javascript-products.nix { pkgs = p; };
+          csharp-bindings = import ./tests/csharp-products.nix { pkgs = p; };
           cli = self.packages.${system}.default;
           java-project = java1.packages.project;
           java-project-v2 = java2.packages.project;
