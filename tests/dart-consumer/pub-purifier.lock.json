@@ -1,0 +1,35 @@
+{
+  "contentHash": "3eb5ed88a9200bf801042ef2d5a9ee5e494e59273320f65c8f0bcf678d315760",
+  "hosted": {
+    "collection": {
+      "archiveUrl": "https://pub.dev/api/archives/collection-1.19.1.tar.gz",
+      "registry": "https://pub.dev",
+      "sha256": "2f5709ae4d3d59dd8f7cd309b4e023046b57d8a6c82130785d2b0e5868084e76",
+      "version": "1.19.1"
+    },
+    "fixnum": {
+      "archiveUrl": "https://pub.dev/api/archives/fixnum-1.1.1.tar.gz",
+      "registry": "https://pub.dev",
+      "sha256": "b6dc7065e46c974bc7c5f143080a6764ec7a4be6da1285ececdc37be96de53be",
+      "version": "1.1.1"
+    },
+    "meta": {
+      "archiveUrl": "https://pub.dev/api/archives/meta-1.19.0.tar.gz",
+      "registry": "https://pub.dev",
+      "sha256": "307249ce4ff29d58a18e97f6345f539382eb9c9c29ecda628900f31de0443dd9",
+      "version": "1.19.0"
+    },
+    "protobuf": {
+      "archiveUrl": "https://pub.dev/api/archives/protobuf-6.1.0.tar.gz",
+      "registry": "https://pub.dev",
+      "sha256": "13b6717366aa7ec3792dd62c19c7d33a785708224365f2db23c5ca01f1c1a0f2",
+      "version": "6.1.0"
+    }
+  },
+  "outputs": {
+    "consume": {
+      "file": "bin/consume.dart"
+    }
+  },
+  "version": 2
+}

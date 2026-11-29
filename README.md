@@ -226,6 +226,27 @@ containing the generated package and its runtime. Configure Buf to generate
 all schema dependencies needed by the library. The runtime supplies standard
 Protobuf well-known types.
 
+## Generated Dart packages
+
+Select the schema entrypoints, a compiled `protoc-gen-dart` plugin, and
+the matching published `protobuf` source.
+
+```nix
+schemaEntrypoints = [ "proof/v1/answer.proto" ];
+dartPackage = { name = "proof_schemas"; version = "1.0.0"; };
+dartPlugin = lockedProtocGenDart;
+dartRuntime = { source = lockedProtobufSource; version = "6.1.0"; };
+```
+
+The builder runs the plugin on the original Buf descriptor image. Imported
+well-known types supplied by the runtime stay in the runtime package.
+
+Use `projections.pub.pathSources` with the Pub purifier and declare the
+generated package as a path dependency in the consumer's `pubspec.yaml`.
+The consumer locks the matching hosted Protobuf runtime in the ordinary Pub
+lock. `projections.pub.sourceArchive` contains the source package and
+`projections.pub.catalog` records the image, schema, and generated file hashes.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the

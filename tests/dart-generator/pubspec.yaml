@@ -1,0 +1,6 @@
+name: proto_dart_sdk_probe
+environment:
+  sdk: ">=3.7.0 <4.0.0"
+dependencies:
+  protoc_plugin: 25.0.0
+  protobuf: 6.1.0

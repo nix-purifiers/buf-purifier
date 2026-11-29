@@ -1,0 +1,40 @@
+{
+  "archives": {
+    "_fe_analyzer_shared": "https://pub.dev/api/archives/_fe_analyzer_shared-111.0.0.tar.gz",
+    "analyzer": "https://pub.dev/api/archives/analyzer-14.7.0.tar.gz",
+    "args": "https://pub.dev/api/archives/args-2.7.0.tar.gz",
+    "async": "https://pub.dev/api/archives/async-2.13.1.tar.gz",
+    "collection": "https://pub.dev/api/archives/collection-1.19.1.tar.gz",
+    "convert": "https://pub.dev/api/archives/convert-3.1.2.tar.gz",
+    "crypto": "https://pub.dev/api/archives/crypto-3.0.8.tar.gz",
+    "dart_style": "https://pub.dev/api/archives/dart_style-3.1.14.tar.gz",
+    "file": "https://pub.dev/api/archives/file-7.0.1.tar.gz",
+    "fixnum": "https://pub.dev/api/archives/fixnum-1.1.1.tar.gz",
+    "glob": "https://pub.dev/api/archives/glob-2.2.0.tar.gz",
+    "meta": "https://pub.dev/api/archives/meta-1.19.0.tar.gz",
+    "package_config": "https://pub.dev/api/archives/package_config-3.0.0.tar.gz",
+    "path": "https://pub.dev/api/archives/path-1.9.1.tar.gz",
+    "protobuf": "https://pub.dev/api/archives/protobuf-6.1.0.tar.gz",
+    "protoc_plugin": "https://pub.dev/api/archives/protoc_plugin-25.0.0.tar.gz",
+    "pub_semver": "https://pub.dev/api/archives/pub_semver-2.2.1.tar.gz",
+    "source_span": "https://pub.dev/api/archives/source_span-1.10.2.tar.gz",
+    "string_scanner": "https://pub.dev/api/archives/string_scanner-1.4.1.tar.gz",
+    "term_glyph": "https://pub.dev/api/archives/term_glyph-1.2.2.tar.gz",
+    "typed_data": "https://pub.dev/api/archives/typed_data-1.4.0.tar.gz",
+    "watcher": "https://pub.dev/api/archives/watcher-1.2.1.tar.gz",
+    "yaml": "https://pub.dev/api/archives/yaml-3.1.4.tar.gz"
+  },
+  "contentHash": "769776d7efb454acfc7c95b2e8e39cb8e2c020b1df7598e5ca10fc2b5ada8440",
+  "inputs": {
+    "manifest": "ebc1d77283245d34ed0e21b01c358b0e6f03c41804f91f8c50b9fd1999170d3f",
+    "native": "ff0904d5a82b42f82fd692a17a9de0921428a496e15ace2cdddd0ad728a301d3",
+    "overrides": null
+  },
+  "outputs": {
+    "protoc-gen-dart": {
+      "file": "bin/protoc-gen-dart.dart"
+    }
+  },
+  "sdkVersion": "3.13.0",
+  "version": 1
+}

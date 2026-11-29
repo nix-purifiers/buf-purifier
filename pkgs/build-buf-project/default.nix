@@ -35,6 +35,9 @@
   javascriptWebjar ? null,
   csharpPackage ? null,
   csharpRuntime ? null,
+  dartPackage ? null,
+  dartPlugin ? null,
+  dartRuntime ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -150,7 +153,8 @@ let
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
     // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; }
-    // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; };
+    // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; }
+    // lib.optionalAttrs (dartPackage != null) dart.projections;
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
     inherit goPackage goProjector goDependencies;
@@ -178,6 +182,15 @@ let
   csharp = callPackage ../buf-csharp-products { } {
     producer = builtProject;
     inherit csharpPackage csharpRuntime;
+  };
+  dart = callPackage ../buf-dart-products { } {
+    producer = builtProject;
+    inherit
+      schemaEntrypoints
+      dartPackage
+      dartPlugin
+      dartRuntime
+      ;
   };
   project = builtProject // {
     inherit projections;
@@ -264,7 +277,8 @@ assert
       inherit (javascript) projections;
     };
   }
-  // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; };
+  // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; }
+  // lib.optionalAttrs (dartPackage != null) { dart-bindings = dart; };
   tests = project;
   inherit release projections;
   fetches = lock.entries;

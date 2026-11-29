@@ -13,6 +13,10 @@
     url = "git+https://github.com/nix-purifiers/cargo-purifier?ref=refs/tags/v0.1.7";
     flake = false;
   };
+  inputs.pub-projector = {
+    url = "github:nix-purifiers/pub-purifier/v0.1.4";
+    flake = false;
+  };
   outputs =
     {
       self,
@@ -20,6 +24,7 @@
       purifier,
       go-projector,
       cargo-projector,
+      pub-projector,
     }:
     let
       systems = [
@@ -116,6 +121,10 @@
           javascript-bindings = import ./tests/javascript-products.nix { pkgs = p; };
           kotlin-bindings = import ./tests/kotlin-products.nix { pkgs = p; };
           csharp-bindings = import ./tests/csharp-products.nix { pkgs = p; };
+          dart-bindings = import ./tests/dart-products.nix {
+            pkgs = p;
+            pubProjector = pub-projector;
+          };
           cli = self.packages.${system}.default;
           java-project = java1.packages.project;
           java-project-v2 = java2.packages.project;
