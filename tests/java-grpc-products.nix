@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 { pkgs }:
 let
+  fetchMaven = import ./maven-central.nix pkgs.fetchurl;
   lock = builtins.fromJSON (builtins.readFile ./java-grpc/runtime-lock.json);
   runtime = pkgs.runCommand "buf-java-grpc-runtime-repository" { } ''
     mkdir -p "$out"
@@ -11,10 +12,7 @@ let
       pkgs.lib.mapAttrsToList (
         path: hash:
         let
-          source = pkgs.fetchurl {
-            url = "https://repo.maven.apache.org/maven2/${path}";
-            sha256 = hash;
-          };
+          source = fetchMaven path hash;
         in
         ''install -Dm444 ${source} "$out/${path}"''
       ) lock.files

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 { pkgs }:
 let
+  fetchMaven = import ./maven-central.nix pkgs.fetchurl;
   built = pkgs.buf-purifier.buildBufProject {
     src = ../examples/kotlin;
     schemaEntrypoints = [ "proof/v1/answer.proto" ];
@@ -17,14 +18,8 @@ let
       sourceDirectory = "gen/kotlin";
     };
     kotlinRuntime = {
-      jar = pkgs.fetchurl {
-        url = "https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-kotlin/4.36.2/protobuf-kotlin-4.36.2.jar";
-        hash = "sha256-Pnfk/vcrmWgmeTU/QIVPBT5rQucHdu1DtU/MTFZNjZs=";
-      };
-      pom = pkgs.fetchurl {
-        url = "https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-kotlin/4.36.2/protobuf-kotlin-4.36.2.pom";
-        hash = "sha256-5fieEeRnr4xBjK72cmsLYBTHI2VuH4IP1sEzF2MMlG0=";
-      };
+      jar = fetchMaven "com/google/protobuf/protobuf-kotlin/4.36.2/protobuf-kotlin-4.36.2.jar" "sha256-Pnfk/vcrmWgmeTU/QIVPBT5rQucHdu1DtU/MTFZNjZs=";
+      pom = fetchMaven "com/google/protobuf/protobuf-kotlin/4.36.2/protobuf-kotlin-4.36.2.pom" "sha256-5fieEeRnr4xBjK72cmsLYBTHI2VuH4IP1sEzF2MMlG0=";
     };
   };
   bindings = built.packages.kotlin-bindings;
