@@ -41,6 +41,9 @@
   phpPackage ? null,
   swiftPackage ? null,
   swiftRuntime ? null,
+  dartPackage ? null,
+  dartPlugin ? null,
+  dartRuntime ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -159,7 +162,8 @@ let
     // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; }
     // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; }
     // lib.optionalAttrs (phpPackage != null) php.projections
-    // lib.optionalAttrs (swiftPackage != null) swift.projections;
+    // lib.optionalAttrs (swiftPackage != null) swift.projections
+    // lib.optionalAttrs (dartPackage != null) dart.projections;
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
     inherit goPackage goProjector goDependencies;
@@ -199,6 +203,15 @@ let
   swift = callPackage ../buf-swift-products { } {
     producer = builtProject;
     inherit schemaEntrypoints swiftPackage swiftRuntime;
+  };
+  dart = callPackage ../buf-dart-products { } {
+    producer = builtProject;
+    inherit
+      schemaEntrypoints
+      dartPackage
+      dartPlugin
+      dartRuntime
+      ;
   };
   project = builtProject // {
     inherit projections;
@@ -288,7 +301,8 @@ assert
   }
   // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; }
   // lib.optionalAttrs (phpPackage != null) { php-bindings = php; }
-  // lib.optionalAttrs (swiftPackage != null) { swift-bindings = swift; };
+  // lib.optionalAttrs (swiftPackage != null) { swift-bindings = swift; }
+  // lib.optionalAttrs (dartPackage != null) { dart-bindings = dart; };
   tests = project;
   inherit release projections;
   fetches = lock.entries;
