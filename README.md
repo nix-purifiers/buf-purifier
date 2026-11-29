@@ -171,6 +171,32 @@ incorrect output ownership and SDK class collisions. Fresh native captures and
 direct producer/runtime/binding/projection/consumer rebuilds cover replay and
 reproducibility.
 
+## Generated C# packages
+
+Configure `buf.gen.yaml` to use `protoc_builtin: csharp` with output under
+`gen/`, then select that directory in `buildBufProject`:
+
+```nix
+csharpPackage = {
+  name = "Example.Schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/csharp";
+};
+csharpRuntime = lockedGoogleProtobufNupkg;
+```
+
+`csharpRuntime` is a checksum-pinned NuGet archive for the selected SDK’s
+`Google.Protobuf` runtime. The builder checks its package identity against
+the pinned compiler and SDK source, then packs the generated C# into a
+.NET 10 library with an exact runtime dependency. The upstream archive is
+copied byte for byte.
+
+`packages.csharp-bindings` contains the feed and its catalog.
+`projections.nuget.repository` is an offline source for `dotnet restore`,
+containing the generated package and its runtime. Configure Buf to generate
+all schema dependencies needed by the library. The runtime supplies standard
+Protobuf well-known types.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the

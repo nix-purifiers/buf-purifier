@@ -1,0 +1,22 @@
+{
+  "entries": [],
+  "extraInputs": [],
+  "inputs": {
+    "buf.gen.yaml": {
+      "sha256": "1610832e7d2d821d3e21f0243e55b8eb8958fbd854d648275234a071c00c8d92"
+    },
+    "buf.lock": {
+      "sha256": "4e4eb8118feed0b23ba70f7738e78d2fce8b00c30422fb04cc4acfebe851528d"
+    },
+    "buf.yaml": {
+      "sha256": "0d8eb90ef570528012df0dd357a6d2534793df20a8f09415ac380ee8ec05ba83"
+    }
+  },
+  "native": {
+    "deps": [],
+    "version": "v2"
+  },
+  "purifier": "buf",
+  "sdk": "c9e559eb60ed103e07225d461b1e8e3b5d9f1e1c156089b61dbaefd6b627a8d0",
+  "version": 1
+}
