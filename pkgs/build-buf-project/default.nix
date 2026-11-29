@@ -28,6 +28,9 @@
   cppPackage ? null,
   rustPackage ? null,
   rustProjector ? null,
+  javascriptPackage ? null,
+  javascriptSdk ? null,
+  javascriptWebjar ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -140,7 +143,8 @@ let
     // lib.optionalAttrs (javaPackage != null) java.projections
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
-    // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; };
+    // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
+    // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; };
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
     inherit goPackage goProjector goDependencies;
@@ -152,6 +156,10 @@ let
   cpp = callPackage ../buf-cpp-products { } {
     producer = builtProject;
     inherit cppPackage;
+  };
+  javascript = callPackage ../buf-javascript-products { } {
+    producer = builtProject;
+    inherit javascriptPackage javascriptSdk javascriptWebjar;
   };
   java = callPackage ./java-projections.nix { } {
     producer = builtProject;
@@ -180,6 +188,7 @@ assert goPackage == null || golang.validated;
 
 assert cppPackage == null || cpp.validated;
 assert rustPackage == null || rust.validated;
+assert javascriptPackage == null || javascript.validated;
 assert
   pythonPackage == null
   || (
@@ -224,6 +233,11 @@ assert
   // lib.optionalAttrs (rustPackage != null) {
     rust-bindings = rust.generated // {
       projections.cargo = rust.repository;
+    };
+  }
+  // lib.optionalAttrs (javascriptPackage != null) {
+    javascript-bindings = javascript.package // {
+      inherit (javascript) projections;
     };
   };
   tests = project;
