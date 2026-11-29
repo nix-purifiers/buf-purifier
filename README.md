@@ -226,6 +226,33 @@ containing the generated package and its runtime. Configure Buf to generate
 all schema dependencies needed by the library. The runtime supplies standard
 Protobuf well-known types.
 
+
+## Generated Ruby gems
+
+Configure native `protoc_builtin: ruby` output under `gen/` in
+`buf.gen.yaml`, then select it in `buildBufProject`:
+
+```nix
+rubyPackage = {
+  name = "example-schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/ruby";
+};
+rubyRuntime = lockedGoogleProtobufGem;
+rubyDependencies = [ lockedRakeGem lockedBigdecimalGem ];
+```
+
+Provide the checksum-pinned `google-protobuf` gem matching the selected
+compiler and Ruby platform, and its locked runtime dependencies. The builder
+packages the native generated files with their original require paths.
+Generate the needed schema imports with Buf and use the SDK for standard
+Protobuf well-known types.
+
+`packages.ruby-bindings` contains the generated gem and its provenance.
+`projections.rubygems` exposes an indexed repository. Use its `catalog` to
+select the immutable gem coordinates and install from the projected
+repository with ordinary RubyGems.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the

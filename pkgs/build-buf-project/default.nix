@@ -23,6 +23,9 @@
   javaPackage ? null,
   kotlinPackage ? null,
   kotlinRuntime ? null,
+  rubyPackage ? null,
+  rubyRuntime ? null,
+  rubyDependencies ? [ ],
   goPackage ? null,
   goProjector ? null,
   goDependencies ? [ ],
@@ -146,6 +149,7 @@ let
     )
     // lib.optionalAttrs (javaPackage != null) java.projections
     // lib.optionalAttrs (kotlinPackage != null) kotlin.projections
+    // lib.optionalAttrs (rubyPackage != null) ruby.projections
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
@@ -178,6 +182,10 @@ let
   csharp = callPackage ../buf-csharp-products { } {
     producer = builtProject;
     inherit csharpPackage csharpRuntime;
+  };
+  ruby = callPackage ../buf-ruby-products { } {
+    producer = builtProject;
+    inherit rubyPackage rubyRuntime rubyDependencies;
   };
   project = builtProject // {
     inherit projections;
@@ -254,6 +262,7 @@ assert
     };
   }
   // lib.optionalAttrs (cppPackage != null) { cpp-bindings = cpp.package; }
+  // lib.optionalAttrs (rubyPackage != null) { ruby-bindings = ruby; }
   // lib.optionalAttrs (rustPackage != null) {
     rust-bindings = rust.generated // {
       projections.cargo = rust.repository;
