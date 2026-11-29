@@ -226,6 +226,83 @@ containing the generated package and its runtime. Configure Buf to generate
 all schema dependencies needed by the library. The runtime supplies standard
 Protobuf well-known types.
 
+
+## Generated Ruby gems
+
+Configure native `protoc_builtin: ruby` output under `gen/` in
+`buf.gen.yaml`, then select it in `buildBufProject`:
+
+```nix
+rubyPackage = {
+  name = "example-schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/ruby";
+};
+rubyRuntime = lockedGoogleProtobufGem;
+rubyDependencies = [ lockedRakeGem lockedBigdecimalGem ];
+```
+
+Provide the checksum-pinned `google-protobuf` gem matching the selected
+compiler and Ruby platform, and its locked runtime dependencies. The builder
+packages the native generated files with their original require paths.
+Generate the needed schema imports with Buf and use the SDK for standard
+Protobuf well-known types.
+
+`packages.ruby-bindings` contains the generated gem and its provenance.
+`projections.rubygems` exposes an indexed repository. Use its `catalog` to
+select the immutable gem coordinates and install from the projected
+repository with ordinary RubyGems.
+
+## Generated PHP packages
+
+Configure native `protoc_builtin: php` output in `buf.gen.yaml` and
+select that directory in `buildBufProject`:
+
+```nix
+phpPackage = {
+  name = "example/schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/php";
+};
+```
+
+The builder preserves the generated namespaces and packages the matching
+pure PHP runtime from the pinned Protobuf source. Standard well-known
+types come from that runtime. Configure Buf to generate any other imported
+schemas needed by the library.
+
+`packages.php-bindings` contains the archives and their provenance catalog.
+`projections.composer.repository` supports both an artifact-directory
+repository and a `file://` Composer repository. Use the immutable
+coordinates in `projections.composer.catalog` to select the bindings.
+The generated package requires the exact projected Protobuf PHP runtime.
+
+## Generated Swift packages
+
+Select the schema entrypoints and a pinned SwiftProtobuf source:
+
+```nix
+schemaEntrypoints = [ "proof/v1/answer.proto" ];
+swiftPackage.name = "ProofSchemas";
+swiftRuntime = {
+  source = lockedSwiftProtobufSource;
+  version = "1.39.0";
+};
+```
+
+The builder compiles the upstream `protoc-gen-swift` plugin and generates the
+selected schemas and their imports from Buf’s locked descriptor image.
+SwiftProtobuf supplies its well-known types. Imported well-known schemas
+must agree with the pinned native compiler SDK.
+
+`packages.swift-bindings` exposes the generated package and provenance.
+Use `projections.swiftpm.source` as a local SwiftPM package dependency with
+no downloads. Its SwiftProtobuf dependency is the same pinned source used
+to build the generator. `projections.swiftpm.sourceArchive` contains the
+portable package with an exact upstream SwiftProtobuf version requirement.
+The included native check targets x86_64 Linux. The pinned Nixpkgs marks
+its Swift compiler broken on aarch64 Linux.
+
 ## Generated Dart packages
 
 Select the schema entrypoints, a compiled `protoc-gen-dart` plugin, and

@@ -125,6 +125,8 @@
             pkgs = p;
             pubProjector = pub-projector;
           };
+          ruby-bindings = import ./tests/ruby-products.nix { pkgs = p; };
+          php-bindings = import ./tests/php-products.nix { pkgs = p; };
           cli = self.packages.${system}.default;
           java-project = java1.packages.project;
           java-project-v2 = java2.packages.project;
@@ -132,6 +134,9 @@
           java-generated = java1.packages.java-bindings;
           java-generated-v2 = java2.packages.java-bindings;
           java-bindings = import ./tests/java-projections.nix { pkgs = p; };
+        }
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          swift-bindings = import ./tests/swift-products.nix { pkgs = p; };
         }
       );
       formatter = forAll (system: (pkgsFor system).nixfmt-tree);
