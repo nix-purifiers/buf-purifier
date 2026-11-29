@@ -171,6 +171,35 @@ incorrect output ownership and SDK class collisions. Fresh native captures and
 direct producer/runtime/binding/projection/consumer rebuilds cover replay and
 reproducibility.
 
+## Generated Kotlin DSL packages
+
+Configure both `protoc_builtin: java` and `protoc_builtin: kotlin` in
+`buf.gen.yaml`, with separate output directories under `gen/`. Select the
+Java output with `javaPackage` and the Kotlin output with:
+
+```nix
+kotlinPackage = {
+  groupId = "org.example";
+  artifactId = "schemas-kotlin";
+  version = "1.0.0";
+  sourceDirectory = "gen/kotlin";
+};
+kotlinRuntime = {
+  jar = lockedProtobufKotlinJar;
+  pom = lockedProtobufKotlinPom;
+};
+```
+
+The Kotlin DSL compiles against the Java bindings from the same Buf build
+and the compiler-matched Protobuf runtime. Supply checksum-pinned
+`protobuf-kotlin` JAR and POM artifacts. The projection uses the pinned
+Kotlin toolchain and its standard library.
+
+`packages.kotlin-bindings` exposes the Kotlin JAR and its provenance record.
+The Maven and Ivy views include the Kotlin DSL, generated Java bindings and
+runtime dependencies. Use the immutable coordinates in the repository’s
+`catalog` for an offline build.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the

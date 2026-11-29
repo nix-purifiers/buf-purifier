@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: MIT
+def repository = providers.gradleProperty('repository').get()
+def projection = providers.gradleProperty('projection').get()
+def coordinate = providers.gradleProperty('coordinate').get()
+
+repositories {
+    if (projection == 'maven') {
+        maven { url = uri(repository) }
+    } else {
+        ivy {
+            url = uri(repository)
+            patternLayout {
+                ivy '[organisation]/[module]/[revision]/ivys/ivy.xml'
+                artifact '[organisation]/[module]/[revision]/[type]s/[artifact].[ext]'
+            }
+            metadataSources { ivyDescriptor() }
+        }
+    }
+}
+
+configurations { projectedRuntime }
+dependencies { projectedRuntime(coordinate) }
+tasks.register('resolve') {
+    doLast {
+        file('jars').text = configurations.projectedRuntime.files.collect { it.canonicalPath }.sort().join('\n') + '\n'
+    }
+}

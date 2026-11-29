@@ -21,6 +21,8 @@
   schemaEntrypoints ? [ ],
   pythonPackage ? null,
   javaPackage ? null,
+  kotlinPackage ? null,
+  kotlinRuntime ? null,
   goPackage ? null,
   goProjector ? null,
   goDependencies ? [ ],
@@ -141,6 +143,7 @@ let
       }
     )
     // lib.optionalAttrs (javaPackage != null) java.projections
+    // lib.optionalAttrs (kotlinPackage != null) kotlin.projections
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
@@ -165,6 +168,10 @@ let
     producer = builtProject;
     inherit javaPackage;
   };
+  kotlin = callPackage ../buf-kotlin-products { } {
+    producer = builtProject;
+    inherit java kotlinPackage kotlinRuntime;
+  };
   project = builtProject // {
     inherit projections;
   };
@@ -184,6 +191,10 @@ let
       '';
 in
 assert javaPackage == null || java.validated;
+assert
+  kotlinPackage == null
+  || (javaPackage != null && kotlin.validated)
+  || throw "buf-purifier: Kotlin bindings require matching javaPackage bindings";
 assert goPackage == null || golang.validated;
 
 assert cppPackage == null || cpp.validated;
@@ -220,6 +231,11 @@ assert
       projections = java.projections;
     };
     java-runtime = java.runtimePackage;
+  }
+  // lib.optionalAttrs (kotlinPackage != null) {
+    kotlin-bindings = kotlin.bindings // {
+      inherit (kotlin) projections;
+    };
   }
   // lib.optionalAttrs (goPackage != null) {
     go-bindings = golang.generated // {
