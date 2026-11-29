@@ -33,6 +33,8 @@
   javascriptPackage ? null,
   javascriptSdk ? null,
   javascriptWebjar ? null,
+  csharpPackage ? null,
+  csharpRuntime ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -147,7 +149,8 @@ let
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
-    // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; };
+    // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; }
+    // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; };
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
     inherit goPackage goProjector goDependencies;
@@ -171,6 +174,10 @@ let
   kotlin = callPackage ../buf-kotlin-products { } {
     producer = builtProject;
     inherit java kotlinPackage kotlinRuntime;
+  };
+  csharp = callPackage ../buf-csharp-products { } {
+    producer = builtProject;
+    inherit csharpPackage csharpRuntime;
   };
   project = builtProject // {
     inherit projections;
@@ -200,6 +207,7 @@ assert goPackage == null || golang.validated;
 assert cppPackage == null || cpp.validated;
 assert rustPackage == null || rust.validated;
 assert javascriptPackage == null || javascript.validated;
+assert csharpPackage == null || csharp.validated;
 assert
   pythonPackage == null
   || (
@@ -255,7 +263,8 @@ assert
     javascript-bindings = javascript.package // {
       inherit (javascript) projections;
     };
-  };
+  }
+  // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; };
   tests = project;
   inherit release projections;
   fetches = lock.entries;
