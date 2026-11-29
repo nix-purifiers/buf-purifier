@@ -31,7 +31,7 @@ let
     && builtins.match "[A-Za-z0-9][A-Za-z0-9_.-]*" options.name != null
     && lib.toLower options.name != "google.protobuf"
     && builtins.isString options.version
-    && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" options.version != null
+    && builtins.match "(0|[1-9][0-9]*)[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)" options.version != null
     && builtins.isString options.sourceDirectory
     && builtins.match "gen(/[A-Za-z0-9_-]+)+" options.sourceDirectory != null
     && lib.isDerivation csharpRuntime
@@ -39,6 +39,7 @@ let
       !services
       || (
         lib.isDerivation csharpGrpcRuntime
+        && lib.toLower options.name != "grpc.core.api"
         && builtins.isList options.grpcEntrypoints
         && options.grpcEntrypoints != [ ]
         && lib.unique options.grpcEntrypoints == options.grpcEntrypoints
