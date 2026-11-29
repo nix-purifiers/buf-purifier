@@ -391,6 +391,13 @@ repositories. Ordinary Buf output keeps its derivation identity. The additional
 released Go purifier flake input supplies the conformance-test projector;
 applications can provide their own matching CLI and Go SDK.
 
+Set `goPackage.grpc = true` to generate Go gRPC client and server stubs for
+the services in the selected schemas. Supply a complete Go proxy closure in
+`goDependencies` with `google.golang.org/grpc`, its dependencies, and the
+published `google.golang.org/protobuf` version that matches the selected Go
+Protobuf generator. The finished proxy preserves those published module
+archives. It also includes the generated bindings for ordinary Go consumers.
+
 ### C++ bindings
 
 `buildBufProject` accepts `cppPackage = { name = "proof"; version = "0.1.0"; };`.
