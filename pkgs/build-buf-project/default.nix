@@ -33,6 +33,7 @@
   javascriptWebjar ? null,
   csharpPackage ? null,
   csharpRuntime ? null,
+  phpPackage ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -147,7 +148,8 @@ let
     // lib.optionalAttrs (cppPackage != null) { cpp = cpp.package; }
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
     // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; }
-    // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; };
+    // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; }
+    // lib.optionalAttrs (phpPackage != null) php.projections;
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
     inherit goPackage goProjector goDependencies;
@@ -171,6 +173,10 @@ let
   csharp = callPackage ../buf-csharp-products { } {
     producer = builtProject;
     inherit csharpPackage csharpRuntime;
+  };
+  php = callPackage ../buf-php-products { } {
+    producer = builtProject;
+    inherit phpPackage;
   };
   project = builtProject // {
     inherit projections;
@@ -248,7 +254,8 @@ assert
       inherit (javascript) projections;
     };
   }
-  // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; };
+  // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; }
+  // lib.optionalAttrs (phpPackage != null) { php-bindings = php; };
   tests = project;
   inherit release projections;
   fetches = lock.entries;
