@@ -383,6 +383,12 @@ The consumer locks the matching hosted Protobuf runtime in the ordinary Pub
 lock. `projections.pub.sourceArchive` contains the source package and
 `projections.pub.catalog` records the image, schema, and generated file hashes.
 
+For native Dart gRPC, select a schema with a service and set
+`dartPackage.grpc = true`. Supply the matching hosted runtime with
+`dartGrpcRuntime = { source = lockedGrpcSource; version = "5.2.0"; }`.
+The package includes generated client and server stubs and pins the
+`grpc` dependency for offline Pub resolution.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the

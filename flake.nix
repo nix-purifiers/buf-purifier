@@ -132,6 +132,10 @@
             pkgs = p;
             pubProjector = pub-projector;
           };
+          dart-grpc-bindings = import ./tests/dart-grpc-products.nix {
+            pkgs = p;
+            pubProjector = pub-projector;
+          };
           ruby-bindings = import ./tests/ruby-products.nix { pkgs = p; };
           php-bindings = import ./tests/php-products.nix { pkgs = p; };
           cli = self.packages.${system}.default;
