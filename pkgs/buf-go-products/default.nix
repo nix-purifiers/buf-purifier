@@ -7,6 +7,7 @@
   go,
   protobuf,
   protoc-gen-go,
+  protoc-gen-go-grpc,
   purifier,
 }:
 {
@@ -16,6 +17,7 @@
   goDependencies ? [ ],
 }:
 let
+  grpc = goPackage.grpc or false;
   relative =
     s:
     builtins.isString s
@@ -25,11 +27,17 @@ let
     && !(lib.hasInfix "\\" s);
   valid =
     builtins.isAttrs goPackage
-    &&
-      builtins.attrNames goPackage == [
+    && builtins.all (
+      key:
+      builtins.elem key [
         "entrypoints"
+        "grpc"
         "modulePath"
       ]
+    ) (builtins.attrNames goPackage)
+    && builtins.isBool grpc
+    && goPackage ? modulePath
+    && goPackage ? entrypoints
     && builtins.isString goPackage.modulePath
     && builtins.match "[A-Za-z0-9][A-Za-z0-9./_+-]*" goPackage.modulePath != null
     && builtins.isList goPackage.entrypoints
@@ -60,7 +68,15 @@ let
       ''
         go-purifier project-modules ${runtimeRequest} "$out"
       '';
-  spec = writeText "buf-go-products.json" (builtins.toJSON goPackage);
+  spec = writeText "buf-go-products.json" (
+    builtins.toJSON (
+      goPackage
+      // lib.optionalAttrs grpc {
+        grpcGenerator = "${protoc-gen-go-grpc}/bin/protoc-gen-go-grpc";
+        grpcGoVersion = go.version;
+      }
+    )
+  );
   generated =
     runCommand "buf-generated-go-module"
       {
@@ -78,16 +94,19 @@ let
           lib.escapeShellArgs (map (i: i.repository.catalog) inputs)
         }
       '';
-  identity = runCommand "buf-go-module-identity" {
-    inherit generated runtime;
-    projector = goProjector;
-    repositories = map (i: i.repository) inputs;
-  } "touch $out";
+  identity = runCommand "buf-go-module-identity" (
+    {
+      inherit generated;
+      projector = goProjector;
+      repositories = map (i: i.repository) inputs;
+    }
+    // lib.optionalAttrs (!grpc) { inherit runtime; }
+  ) "touch $out";
   request = writeText "buf-go-module-projection.json" (
     builtins.toJSON {
       identity = (purifier.inputIdentity identity).hash;
       modules = [ "${generated}/module" ];
-      repositories = [ (toString runtime) ] ++ map (i: toString i.repository) inputs;
+      repositories = lib.optional (!grpc) (toString runtime) ++ map (i: toString i.repository) inputs;
     }
   );
   repository =
@@ -102,6 +121,9 @@ let
 in
 assert lib.assertMsg valid
   "buf-purifier: goPackage needs explicit modulePath and owned .proto entrypoints";
+assert lib.assertMsg (
+  !grpc || inputs != [ ]
+) "buf-purifier: Go gRPC generation requires the native runtime proxy in goDependencies";
 assert lib.assertMsg (
   goProjector != null && lib.isDerivation goProjector
 ) "buf-purifier: goPackage requires an explicit native Go purifier CLI as goProjector";

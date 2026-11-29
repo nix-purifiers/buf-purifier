@@ -117,6 +117,10 @@
             projector = go-projector.packages.${system}.cli;
           };
 
+          go-grpc-bindings = import ./tests/go-grpc-products.nix {
+            pkgs = p;
+            projector = go-projector.packages.${system}.cli;
+          };
           cpp-bindings = import ./tests/cpp-products.nix { pkgs = p; };
           javascript-bindings = import ./tests/javascript-products.nix { pkgs = p; };
           kotlin-bindings = import ./tests/kotlin-products.nix { pkgs = p; };

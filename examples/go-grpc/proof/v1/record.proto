@@ -1,0 +1,6 @@
+syntax = "proto3";
+package proof.v1;
+option go_package = "example.test/grpcproof/lib;proof";
+message Request { int32 value = 1; }
+message Reply { int32 answer = 1; }
+service Record { rpc Compute(Request) returns (Reply); }
