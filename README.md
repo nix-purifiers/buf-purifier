@@ -357,12 +357,7 @@ Use `projections.javascript.web.documentRoot` for static hosting and
 An optional `javascriptWebjar` also exposes Maven and Ivy layouts. The
 catalogs record the immutable versions selected by downstream consumers.
 
-## Credits
-
-The purifier idea was inspired by nixcloud's
-[cargo (libnix)](https://github.com/nixcloud/cargo).
-
-### Go module bindings
+## Go module bindings
 
 The optional Go projection runs the native Go plugin on explicitly selected
 exported schemas. The schemas' `go_package` declarations determine imports;
@@ -398,7 +393,7 @@ published `google.golang.org/protobuf` version that matches the selected Go
 Protobuf generator. The finished proxy preserves those published module
 archives. It also includes the generated bindings for ordinary Go consumers.
 
-### C++ bindings
+## C++ bindings
 
 `buildBufProject` accepts `cppPackage = { name = "proof"; version = "0.1.0"; };`.
 It exposes `packages.cpp-bindings` and `projections.cpp`, with generated headers,
@@ -416,7 +411,7 @@ CMake. This is a C++ API, with its selected compiler/runtime ABI. It supplies no
 C marshaling wrapper. `cpp-products.json` and `compile_commands.json` retain the
 native generation, schema hashes, SDK versions and compiler commands.
 
-### Generated Rust crates
+## Generated Rust crates
 
 `buildBufProject` accepts an explicit crate name and owned schema entrypoints:
 
@@ -443,3 +438,8 @@ creates the manifest, resolves offline against the SDK’s vendored sources, and
 packages the complete runtime closure. `rust-products.json` retains native
 schema dependency rules, descriptor and source hashes, and generator commands.
 The original Buf build keeps its derivation identity when the option is used.
+
+## Credits
+
+The purifier idea was inspired by nixcloud's
+[cargo (libnix)](https://github.com/nixcloud/cargo).
