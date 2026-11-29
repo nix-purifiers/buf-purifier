@@ -1,0 +1,46 @@
+{
+  "files": {
+    "io/grpc/grpc-kotlin-stub/1.4.3/grpc-kotlin-stub-1.4.3.jar": "4b5705f8cabd07e82c81dbce36f1554aa9d1740f03e369fd049a71f375dac2f0",
+    "io/grpc/grpc-kotlin-stub/1.4.3/grpc-kotlin-stub-1.4.3.pom": "25ed7e0d5aa8dfae18ea7a126c5fe0be5b98e6e538eb4c2a17c282bce475837a",
+    "io/grpc/grpc-stub/1.62.2/grpc-stub-1.62.2.pom": "15c8f1eae999d33c423421060d2bd4016e009ac37afab920221f1f46a6bbf45a",
+    "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.jar": "e04ba5195bcd555dc95650f7cc614d151e4bcd52d29a10b8aa2197f3ab89ab9b",
+    "javax/annotation/javax.annotation-api/1.3.2/javax.annotation-api-1.3.2.pom": "46a4a251ca406e78e4853d7a2bae83282844a4992851439ee9a1f23716f06b97",
+    "net/java/jvnet-parent/3/jvnet-parent-3.pom": "30f5789efa39ddbf96095aada3fc1260c4561faf2f714686717cb2dc5049475a",
+    "org/jetbrains/annotations/23.0.0/annotations-23.0.0.jar": "7b0f19724082cbfcbc66e5abea2b9bc92cf08a1ea11e191933ed43801eb3cd05",
+    "org/jetbrains/annotations/23.0.0/annotations-23.0.0.pom": "c9490f655132328df2cfbcfdf743f53fc3916d6c1d10437175a6ca6e3a67771c",
+    "org/jetbrains/kotlin/kotlin-stdlib/1.8.0/kotlin-stdlib-1.8.0.pom": "f1ac906555a8e536d15630fd3bf980e513074625b205bc929adfd5734d1ef872",
+    "org/jetbrains/kotlin/kotlin-stdlib/1.9.21/kotlin-stdlib-1.9.21.pom": "c807d92f7c6aa1b65c06cf87232363504e690fca3f3c1e27206630a1322fd7e0",
+    "org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.jar": "bd8250210584cb659847dce9cda660f8e9906e5def7fbebcea93dc6dcb6a88a3",
+    "org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.pom": "b92b23ec9c444b2578b9852447565efc72c24b3ea77b4c3bf4e644f685eeef07",
+    "org/jetbrains/kotlinx/kotlinx-coroutines-bom/1.8.0/kotlinx-coroutines-bom-1.8.0.pom": "1239e9dbe1397cd5971342956b2511bc3ace7b641842e4372a088dcfa8b9ad55",
+    "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+    "org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom": "a5633abd53467ceb91622d81f2e982080877145e0b76e1b75788715434885d0b"
+  },
+  "modules": [
+    {
+      "group": "io.grpc",
+      "name": "grpc-kotlin-stub",
+      "version": "1.4.3"
+    },
+    {
+      "group": "javax.annotation",
+      "name": "javax.annotation-api",
+      "version": "1.3.2"
+    },
+    {
+      "group": "org.jetbrains",
+      "name": "annotations",
+      "version": "23.0.0"
+    },
+    {
+      "group": "org.jetbrains.kotlin",
+      "name": "kotlin-stdlib",
+      "version": "2.4.21"
+    },
+    {
+      "group": "org.jetbrains.kotlinx",
+      "name": "kotlinx-coroutines-core-jvm",
+      "version": "1.8.0"
+    }
+  ]
+}

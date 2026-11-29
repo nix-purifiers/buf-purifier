@@ -1,39 +1,7 @@
 # SPDX-License-Identifier: MIT
 { pkgs }:
 let
-  fetchMaven = import ./maven-central.nix pkgs.fetchurl;
-  lock = builtins.fromJSON (builtins.readFile ./java-grpc/runtime-lock.json);
-  runtime = pkgs.runCommand "buf-java-grpc-runtime-repository" { } ''
-    mkdir -p "$out"
-    cp ${
-      pkgs.writeText "grpc-java-native-modules.json" (builtins.toJSON { inherit (lock) modules; })
-    } "$out/purifier-runtime-modules.json"
-    ${pkgs.lib.concatStringsSep "\n" (
-      pkgs.lib.mapAttrsToList (
-        path: hash:
-        let
-          source = fetchMaven path hash;
-        in
-        ''install -Dm444 ${source} "$out/${path}"''
-      ) lock.files
-    )}
-  '';
-  built = pkgs.buf-purifier.buildBufProject {
-    src = ../examples/java-grpc;
-    javaPackage = {
-      groupId = "org.example";
-      artifactId = "grpc-messages";
-      version = "1.0.0";
-      sourceDirectory = "gen/java";
-    };
-    javaGrpcPackage = {
-      groupId = "org.example";
-      artifactId = "grpc-stubs";
-      version = "1.0.0";
-      entrypoints = [ "proof/v1/record.proto" ];
-    };
-    javaGrpcRuntime = runtime;
-  };
+  built = import ./java-grpc/project.nix { inherit pkgs; };
   views = built.projections.java-grpc;
 in
 pkgs.runCommand "buf-java-grpc-native-consumers"

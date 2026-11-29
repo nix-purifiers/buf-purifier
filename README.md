@@ -202,6 +202,28 @@ Use `projections.java-grpc.maven` for Maven resolution or the
 `projections.java-grpc.ivy` view with the Maven repository as a fallback
 for third-party runtime artifacts.
 
+## Generated Kotlin coroutine gRPC packages
+
+Configure `javaPackage` and `javaGrpcPackage` as above, then add:
+
+```nix
+kotlinGrpcPackage = {
+  groupId = "org.example";
+  artifactId = "schemas-grpc-kotlin";
+  version = "1.0.0";
+};
+```
+
+Extend the locked `javaGrpcRuntime` repository and its module index with
+`io.grpc:grpc-kotlin-stub:1.4.3`, the compiler-matched Kotlin stdlib, coroutines core JVM, and
+their dependency metadata. The Kotlin plugin runs on the same captured
+descriptor and service entrypoints as the Java plugin.
+
+Use `packages.kotlin-grpc-bindings` for the compiled coroutine stubs and
+`projections.kotlin-grpc.maven` or `projections.kotlin-grpc.ivy` for offline
+dependency resolution. The repositories carry the companion Java messages
+and gRPC stubs. Select a gRPC transport in the consuming application.
+
 ## Generated Kotlin DSL packages
 
 Configure both `protoc_builtin: java` and `protoc_builtin: kotlin` in
