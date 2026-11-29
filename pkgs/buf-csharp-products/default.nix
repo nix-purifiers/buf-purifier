@@ -4,23 +4,29 @@
   runCommand,
   python,
   protobuf,
+  grpc,
   dotnetCorePackages,
 }:
 {
   producer,
   csharpPackage,
   csharpRuntime,
+  csharpGrpcRuntime ? null,
 }:
 let
   options = csharpPackage;
+  services = options ? grpcEntrypoints;
   validated =
     builtins.isAttrs options
-    &&
-      builtins.attrNames options == [
+    && builtins.all (
+      key:
+      builtins.elem key [
+        "grpcEntrypoints"
         "name"
         "sourceDirectory"
         "version"
       ]
+    ) (builtins.attrNames options)
     && builtins.isString options.name
     && builtins.match "[A-Za-z0-9][A-Za-z0-9_.-]*" options.name != null
     && lib.toLower options.name != "google.protobuf"
@@ -28,19 +34,37 @@ let
     && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" options.version != null
     && builtins.isString options.sourceDirectory
     && builtins.match "gen(/[A-Za-z0-9_-]+)+" options.sourceDirectory != null
-    && lib.isDerivation csharpRuntime;
+    && lib.isDerivation csharpRuntime
+    && (
+      !services
+      || (
+        lib.isDerivation csharpGrpcRuntime
+        && builtins.isList options.grpcEntrypoints
+        && options.grpcEntrypoints != [ ]
+        && lib.unique options.grpcEntrypoints == options.grpcEntrypoints
+        && builtins.all (
+          entry: builtins.isString entry && lib.hasSuffix ".proto" entry
+        ) options.grpcEntrypoints
+      )
+    );
   product =
     runCommand "buf-csharp-bindings"
       {
         nativeBuildInputs = [ python ];
-        spec = builtins.toJSON {
-          producer = toString producer;
-          package = options;
-          runtime = toString csharpRuntime;
-          sdkSource = toString protobuf.src;
-          protoc = "${protobuf}/bin/protoc";
-          dotnet = "${dotnetCorePackages.sdk_10_0}/bin/dotnet";
-        };
+        spec = builtins.toJSON (
+          {
+            producer = toString producer;
+            package = options;
+            runtime = toString csharpRuntime;
+            sdkSource = toString protobuf.src;
+            protoc = "${protobuf}/bin/protoc";
+            dotnet = "${dotnetCorePackages.sdk_10_0}/bin/dotnet";
+          }
+          // lib.optionalAttrs services {
+            grpcPlugin = "${lib.getBin grpc}/bin/grpc_csharp_plugin";
+            grpcRuntime = toString csharpGrpcRuntime;
+          }
+        );
         passAsFile = [ "spec" ];
       }
       ''

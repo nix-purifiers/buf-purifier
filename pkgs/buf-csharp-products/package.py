@@ -67,20 +67,54 @@ def pack(spec, output):
     feed.mkdir(parents=True)
     runtime_copy = feed / f"{runtime_id}.{runtime_version}.nupkg"
     shutil.copyfile(runtime, runtime_copy)
+    dependencies = {runtime_id: runtime_version}
+    packaged = [runtime_copy]
 
     project = Path("bindings").resolve()
     for file in sources:
         dest = project / file.relative_to(source)
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(file, dest)
+    stubs = {}
+    if "grpcPlugin" in spec:
+        grpc_runtime = Path(spec["grpcRuntime"])
+        grpc_meta = metadata(grpc_runtime)
+        grpc_id = grpc_meta.findtext("{*}id")
+        grpc_version = grpc_meta.findtext("{*}version")
+        if grpc_id != "Grpc.Core.Api" or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", grpc_version):
+            raise ValueError("expected an explicit stable Grpc.Core.Api archive")
+        grpc_copy = feed / f"{grpc_id}.{grpc_version}.nupkg"
+        shutil.copyfile(grpc_runtime, grpc_copy)
+        dependencies[grpc_id] = grpc_version
+        packaged.append(grpc_copy)
+        schemas = (producer / "schemas").resolve(strict=True)
+        for entry in options["grpcEntrypoints"]:
+            relative = Path(entry)
+            path = (schemas / relative).resolve(strict=True)
+            if relative.is_absolute() or relative.as_posix() != entry or not path.is_relative_to(schemas) or not path.is_file():
+                raise ValueError("C# gRPC entrypoint must belong to the captured schema tree")
+        generated = output / "grpc-generated"
+        generated.mkdir()
+        subprocess.run([spec["protoc"], "--descriptor_set_in=" + str(producer / "image.binpb"),
+                        "--plugin=protoc-gen-grpc=" + spec["grpcPlugin"],
+                        "--grpc_out=" + str(generated), *options["grpcEntrypoints"]], check=True)
+        for file in sorted(generated.glob("*.cs")):
+            destination = project / file.name
+            if destination.exists():
+                raise ValueError("native C# message and service files collide: " + file.name)
+            shutil.copyfile(file, destination)
+            stubs[file.name] = digest(file)
+        if not stubs:
+            raise ValueError("selected schema entrypoints emitted no C# gRPC stubs")
     csproj = ET.Element("Project", Sdk="Microsoft.NET.Sdk")
     attributes = ET.SubElement(csproj, "PropertyGroup")
     for key, value in (
         ("TargetFramework", target), ("PackageId", options["name"]), ("Version", options["version"]),
     ):
         ET.SubElement(attributes, key).text = value
-    ET.SubElement(ET.SubElement(csproj, "ItemGroup"), "PackageReference",
-                  Include=runtime_id, Version=f"[{runtime_version}]")
+    references = ET.SubElement(csproj, "ItemGroup")
+    for package_id, version in dependencies.items():
+        ET.SubElement(references, "PackageReference", Include=package_id, Version=f"[{version}]")
     project_file = project / "Bindings.csproj"
     ET.ElementTree(csproj).write(project_file, encoding="UTF-8", xml_declaration=True)
 
@@ -97,20 +131,24 @@ def pack(spec, output):
     published = metadata(archive)
     if published.findtext("{*}id") != options["name"] or published.findtext("{*}version") != options["version"]:
         raise ValueError("native NuGet package differs from selected coordinates")
-    dependency, = published.findall(".//{*}dependency")
-    if dependency.get("id") != runtime_id or dependency.get("version") != f"[{runtime_version}]":
+    published_dependencies = {d.get("id"): d.get("version") for d in published.findall(".//{*}dependency")}
+    if published_dependencies != {package_id: f"[{version}]" for package_id, version in dependencies.items()}:
         raise ValueError("native NuGet package lost its exact runtime dependency")
     normalized = feed / archive.name
     normalize(archive, normalized)
-    (output / "catalog.json").write_text(json.dumps({
+    model = {
         "targetFramework": target,
         "compiler": compiler,
         "sourceDirectory": selected,
         "sourceHashes": {file.relative_to(source).as_posix(): digest(file) for file in sources},
         "runtime": runtime_copy.name,
         "bindings": normalized.name,
-        "packages": {file.name: digest(file) for file in (runtime_copy, normalized)},
-    }, sort_keys=True, indent=2) + "\n")
+        "packages": {file.name: digest(file) for file in (*packaged, normalized)},
+    }
+    if stubs:
+        model["grpc"] = {"plugin": spec["grpcPlugin"], "generatedHashes": stubs,
+                         "runtime": grpc_copy.name}
+    (output / "catalog.json").write_text(json.dumps(model, sort_keys=True, indent=2) + "\n")
 
 
 if __name__ == "__main__":

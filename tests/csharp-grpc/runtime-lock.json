@@ -1,0 +1,8 @@
+{
+  "grpc.core.api/2.85.0/grpc.core.api.2.85.0.nupkg": "sha256-Mhqcq1RWePtwEpL+AL8KjZbS2wyN5gO2i8N4kYvzbuA=",
+  "grpc.net.common/2.85.0/grpc.net.common.2.85.0.nupkg": "sha256-qlJUHg8DOg7cYWClHvW38KRYKM9F6RbRmkmS65eBx+c=",
+  "grpc.net.client/2.85.0/grpc.net.client.2.85.0.nupkg": "sha256-Mi0VDNOUFR1hFGTSuMYYbC/iqHVWWrYEjLGPsNKJoIE=",
+  "grpc.aspnetcore.server/2.85.0/grpc.aspnetcore.server.2.85.0.nupkg": "sha256-4aZXRzQBhiclkkLyPpZebPAu74T6k6LFnu99qP5JdAg=",
+  "microsoft.extensions.logging.abstractions/8.0.1/microsoft.extensions.logging.abstractions.8.0.1.nupkg": "sha256-TYce3qvMr92JbAZ62ATBsocaH0joJzw0px0tYGZ9N0U=",
+  "microsoft.extensions.dependencyinjection.abstractions/8.0.1/microsoft.extensions.dependencyinjection.abstractions.8.0.1.nupkg": "sha256-lzTYLpRDAi3wW9uRrkTNJtMmaYdtGJJHdBLbUKu60PM="
+}
