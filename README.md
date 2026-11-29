@@ -171,6 +171,39 @@ incorrect output ownership and SDK class collisions. Fresh native captures and
 direct producer/runtime/binding/projection/consumer rebuilds cover replay and
 reproducibility.
 
+## Generated JavaScript and TypeScript bindings
+
+Select a module generated from the locked Buf image and supply the
+Protobuf-ES SDK used by the build.
+
+```nix
+javascriptPackage = {
+  name = "my-proto-bindings";
+  version = "1.0.0";
+  entrypoint = "my/api/v1/messages_pb";
+};
+javascriptSdk = {
+  generator = "${protobufEsSdk}/bin/protoc-gen-es";
+  runtimeArchive = protobufEsRuntimeTarball;
+};
+javascriptWebjar = {
+  artifactId = "my-proto-bindings";
+  version = "1.0.0";
+};
+```
+
+The runtime archive must be the matching `@bufbuild/protobuf` npm
+distribution. Buf runs the declared plugin on its native descriptor image
+and keeps the generated ES modules and TypeScript declarations.
+`packages.javascript-bindings.projections.npm` contains the generated
+package and its runtime. The browser bundle exports the selected bindings
+with `create`, `fromBinary`, and `toBinary` from the same runtime.
+
+Use `projections.javascript.web.documentRoot` for static hosting and
+`projections.javascript.java-resources.classPath` for Java resources.
+An optional `javascriptWebjar` also exposes Maven and Ivy layouts. The
+catalogs record the immutable versions selected by downstream consumers.
+
 ## Credits
 
 The purifier idea was inspired by nixcloud's
