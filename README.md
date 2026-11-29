@@ -258,6 +258,12 @@ all schema dependencies needed by the library. The runtime supplies standard
 Protobuf well-known types.
 
 
+For gRPC services, add `grpcEntrypoints` to `csharpPackage` and pass a
+pinned `Grpc.Core.Api` archive as `csharpGrpcRuntime`. The native plugin
+generates client and server stubs from the Buf descriptor image. The same
+NuGet package includes the message types and stubs, with its runtime
+archives in the projected feed. Applications choose their gRPC transport.
+
 ## Generated Ruby gems
 
 Configure native `protoc_builtin: ruby` output under `gen/` in

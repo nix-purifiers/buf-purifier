@@ -41,6 +41,7 @@
   javascriptWebjar ? null,
   csharpPackage ? null,
   csharpRuntime ? null,
+  csharpGrpcRuntime ? null,
   phpPackage ? null,
   swiftPackage ? null,
   swiftRuntime ? null,
@@ -225,7 +226,7 @@ let
   };
   csharp = callPackage ../buf-csharp-products { } {
     producer = builtProject;
-    inherit csharpPackage csharpRuntime;
+    inherit csharpPackage csharpRuntime csharpGrpcRuntime;
   };
   ruby = callPackage ../buf-ruby-products { } {
     producer = builtProject;

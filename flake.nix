@@ -127,6 +127,7 @@
           javascript-bindings = import ./tests/javascript-products.nix { pkgs = p; };
           kotlin-bindings = import ./tests/kotlin-products.nix { pkgs = p; };
           csharp-bindings = import ./tests/csharp-products.nix { pkgs = p; };
+          csharp-grpc-bindings = import ./tests/csharp-grpc-products.nix { pkgs = p; };
           dart-bindings = import ./tests/dart-products.nix {
             pkgs = p;
             pubProjector = pub-projector;
