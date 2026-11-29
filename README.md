@@ -277,6 +277,32 @@ repository and a `file://` Composer repository. Use the immutable
 coordinates in `projections.composer.catalog` to select the bindings.
 The generated package requires the exact projected Protobuf PHP runtime.
 
+## Generated Swift packages
+
+Select the schema entrypoints and a pinned SwiftProtobuf source:
+
+```nix
+schemaEntrypoints = [ "proof/v1/answer.proto" ];
+swiftPackage.name = "ProofSchemas";
+swiftRuntime = {
+  source = lockedSwiftProtobufSource;
+  version = "1.39.0";
+};
+```
+
+The builder compiles the upstream `protoc-gen-swift` plugin and generates the
+selected schemas and their imports from Buf’s locked descriptor image.
+SwiftProtobuf supplies its well-known types. Imported well-known schemas
+must agree with the pinned native compiler SDK.
+
+`packages.swift-bindings` exposes the generated package and provenance.
+Use `projections.swiftpm.source` as a local SwiftPM package dependency with
+no downloads. Its SwiftProtobuf dependency is the same pinned source used
+to build the generator. `projections.swiftpm.sourceArchive` contains the
+portable package with an exact upstream SwiftProtobuf version requirement.
+The included native check targets x86_64 Linux. The pinned Nixpkgs marks
+its Swift compiler broken on aarch64 Linux.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the

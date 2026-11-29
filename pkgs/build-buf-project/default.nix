@@ -39,6 +39,8 @@
   csharpPackage ? null,
   csharpRuntime ? null,
   phpPackage ? null,
+  swiftPackage ? null,
+  swiftRuntime ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -156,7 +158,8 @@ let
     // lib.optionalAttrs (rustPackage != null) { cargo = rust.repository; }
     // lib.optionalAttrs (javascriptPackage != null) { javascript = javascript.projections; }
     // lib.optionalAttrs (csharpPackage != null) { nuget = csharp.package.projections.nuget; }
-    // lib.optionalAttrs (phpPackage != null) php.projections;
+    // lib.optionalAttrs (phpPackage != null) php.projections
+    // lib.optionalAttrs (swiftPackage != null) swift.projections;
   golang = callPackage ../buf-go-products { } {
     producer = builtProject;
     inherit goPackage goProjector goDependencies;
@@ -192,6 +195,10 @@ let
   php = callPackage ../buf-php-products { } {
     producer = builtProject;
     inherit phpPackage;
+  };
+  swift = callPackage ../buf-swift-products { } {
+    producer = builtProject;
+    inherit schemaEntrypoints swiftPackage swiftRuntime;
   };
   project = builtProject // {
     inherit projections;
@@ -280,7 +287,8 @@ assert
     };
   }
   // lib.optionalAttrs (csharpPackage != null) { csharp-bindings = csharp.package; }
-  // lib.optionalAttrs (phpPackage != null) { php-bindings = php; };
+  // lib.optionalAttrs (phpPackage != null) { php-bindings = php; }
+  // lib.optionalAttrs (swiftPackage != null) { swift-bindings = swift; };
   tests = project;
   inherit release projections;
   fetches = lock.entries;

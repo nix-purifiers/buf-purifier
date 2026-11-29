@@ -126,6 +126,9 @@
           java-generated-v2 = java2.packages.java-bindings;
           java-bindings = import ./tests/java-projections.nix { pkgs = p; };
         }
+        // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+          swift-bindings = import ./tests/swift-products.nix { pkgs = p; };
+        }
       );
       formatter = forAll (system: (pkgsFor system).nixfmt-tree);
     };
