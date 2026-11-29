@@ -9,6 +9,7 @@
   sdkVersion,
   tool,
   protobuf,
+  grpc,
   python3Packages,
   gnutar,
   gzip,
@@ -118,10 +119,30 @@ let
     inherit runCommand;
     python3 = python;
   };
+  pythonGrpc = pythonPackage.grpc or false;
+  pythonRuntime = [ python3Packages.protobuf ] ++ lib.optional pythonGrpc python3Packages.grpcio;
+  pythonRuntimeRepository =
+    if !pythonGrpc then
+      python3Packages.protobuf.dist
+    else
+      runCommand "buf-python-grpc-runtime-wheels" { } ''
+        mkdir -p "$out"
+        ${lib.concatMapStrings (package: ''
+          for wheel in ${package.dist}/*.whl; do
+            name=$(basename "$wheel")
+            if [[ -e "$out/$name" ]]; then
+              cmp "$wheel" "$out/$name"
+            else
+              ln -s "$wheel" "$out/$name"
+            fi
+          done
+        '') (lib.unique (pythonRuntime ++ python3Packages.grpcio.dependencies))}
+      '';
   generatedPython = runCommand "buf-generated-python-sources" { nativeBuildInputs = [ protobuf ]; } ''
     mkdir -p "$out"
     cd ${resourceProjections.resources.directory}
-    find . -name '*.proto' -print0 | sort -z | xargs -0 protoc -I . --python_out="$out"
+    find . -name '*.proto' -print0 | sort -z | xargs -0 protoc -I . --python_out="$out" \
+      ${lib.optionalString pythonGrpc "--plugin=protoc-gen-grpc_python=${lib.getBin grpc}/bin/grpc_python_plugin --grpc_python_out=\"$out\""}
     cat > "$out/pyproject.toml" <<'TOML'
     [build-system]
     requires = ["setuptools"]
@@ -129,7 +150,9 @@ let
     [project]
     name = ${builtins.toJSON pythonPackage.name}
     version = ${builtins.toJSON pythonPackage.version}
-    dependencies = ["protobuf==${python3Packages.protobuf.version}"]
+    dependencies = ${
+      builtins.toJSON (map (package: "${package.pname}==${package.version}") pythonRuntime)
+    }
     [tool.setuptools.packages.find]
     where = ["."]
     namespaces = true
@@ -141,7 +164,7 @@ let
     src = generatedPython;
     pyproject = true;
     build-system = [ python3Packages.setuptools ];
-    dependencies = [ python3Packages.protobuf ];
+    dependencies = pythonRuntime;
     doCheck = false;
   };
   projections =
@@ -150,7 +173,7 @@ let
       purifier.pythonProjections {
         producer = pythonBindings;
         repository = pythonBindings.dist;
-        runtimeRepository = python3Packages.protobuf.dist;
+        runtimeRepository = pythonRuntimeRepository;
         inherit runCommand;
         python3 = python;
       }
@@ -262,11 +285,18 @@ assert
   pythonPackage == null
   || (
     builtins.isAttrs pythonPackage
-    &&
-      builtins.attrNames pythonPackage == [
+    && builtins.all (
+      key:
+      builtins.elem key [
+        "grpc"
         "name"
         "version"
       ]
+    ) (builtins.attrNames pythonPackage)
+    && pythonPackage ? name
+    && pythonPackage ? version
+    && builtins.isBool pythonGrpc
+    && (!pythonGrpc || grpc.version == python3Packages.grpcio.version)
     && builtins.isString pythonPackage.name
     && pythonPackage.name != ""
     && builtins.isString pythonPackage.version

@@ -88,6 +88,7 @@
         {
           inherit (b.packages) environment project;
           release = b.release;
+          python-grpc-bindings = import ./tests/python-grpc-products.nix { pkgs = p; };
           python-bindings = import ./tests/python-bindings.nix {
             pkgs = p;
             projection = b.projections.python;
