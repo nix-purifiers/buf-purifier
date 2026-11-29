@@ -171,6 +171,62 @@ incorrect output ownership and SDK class collisions. Fresh native captures and
 direct producer/runtime/binding/projection/consumer rebuilds cover replay and
 reproducibility.
 
+## Generated Kotlin DSL packages
+
+Configure both `protoc_builtin: java` and `protoc_builtin: kotlin` in
+`buf.gen.yaml`, with separate output directories under `gen/`. Select the
+Java output with `javaPackage` and the Kotlin output with:
+
+```nix
+kotlinPackage = {
+  groupId = "org.example";
+  artifactId = "schemas-kotlin";
+  version = "1.0.0";
+  sourceDirectory = "gen/kotlin";
+};
+kotlinRuntime = {
+  jar = lockedProtobufKotlinJar;
+  pom = lockedProtobufKotlinPom;
+};
+```
+
+The Kotlin DSL compiles against the Java bindings from the same Buf build
+and the compiler-matched Protobuf runtime. Supply checksum-pinned
+`protobuf-kotlin` JAR and POM artifacts. The projection uses the pinned
+Kotlin toolchain and its standard library.
+
+`packages.kotlin-bindings` exposes the Kotlin JAR and its provenance record.
+The Maven and Ivy views include the Kotlin DSL, generated Java bindings and
+runtime dependencies. Use the immutable coordinates in the repository’s
+`catalog` for an offline build.
+
+## Generated C# packages
+
+Configure `buf.gen.yaml` to use `protoc_builtin: csharp` with output under
+`gen/`, then select that directory in `buildBufProject`:
+
+```nix
+csharpPackage = {
+  name = "Example.Schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/csharp";
+};
+csharpRuntime = lockedGoogleProtobufNupkg;
+```
+
+`csharpRuntime` is a checksum-pinned NuGet archive for the selected SDK’s
+`Google.Protobuf` runtime. The builder checks its package identity against
+the pinned compiler and SDK source, then packs the generated C# into a
+.NET 10 library with an exact runtime dependency. The upstream archive is
+copied byte for byte.
+
+`packages.csharp-bindings` contains the feed and its catalog.
+`projections.nuget.repository` is an offline source for `dotnet restore`,
+containing the generated package and its runtime. Configure Buf to generate
+all schema dependencies needed by the library. The runtime supplies standard
+Protobuf well-known types.
+
+
 ## Generated Ruby gems
 
 Configure native `protoc_builtin: ruby` output under `gen/` in
