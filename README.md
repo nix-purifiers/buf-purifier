@@ -171,6 +171,32 @@ incorrect output ownership and SDK class collisions. Fresh native captures and
 direct producer/runtime/binding/projection/consumer rebuilds cover replay and
 reproducibility.
 
+## Generated Java gRPC packages
+
+Select a companion Java message package and the schema entrypoints that
+declare the services.
+
+```nix
+javaGrpcPackage = {
+  groupId = "org.example";
+  artifactId = "grpc-stubs";
+  version = "1.0.0";
+  entrypoints = [ "proof/v1/record.proto" ];
+};
+javaGrpcRuntime = lockedGrpcMavenRepository;
+```
+
+The runtime repository contains the locked gRPC Maven closure and its
+`purifier-runtime-modules.json` module inventory. Its `grpc-api`,
+`grpc-protobuf`, and `grpc-stub` versions must match the selected generator.
+The companion Java package supplies the compiler-matched Protobuf runtime.
+Choose a transport in the downstream application.
+
+`packages.java-grpc-bindings` contains the compiled service stubs.
+Use `projections.java-grpc.maven` for Maven resolution or the
+`projections.java-grpc.ivy` view with the Maven repository as a fallback
+for third-party runtime artifacts.
+
 ## Generated Kotlin DSL packages
 
 Configure both `protoc_builtin: java` and `protoc_builtin: kotlin` in

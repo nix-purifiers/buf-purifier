@@ -21,6 +21,8 @@
   schemaEntrypoints ? [ ],
   pythonPackage ? null,
   javaPackage ? null,
+  javaGrpcPackage ? null,
+  javaGrpcRuntime ? null,
   kotlinPackage ? null,
   kotlinRuntime ? null,
   rubyPackage ? null,
@@ -154,6 +156,7 @@ let
       }
     )
     // lib.optionalAttrs (javaPackage != null) java.projections
+    // lib.optionalAttrs (javaGrpcPackage != null) { java-grpc = javaGrpc.projections; }
     // lib.optionalAttrs (kotlinPackage != null) kotlin.projections
     // lib.optionalAttrs (rubyPackage != null) ruby.projections
     // lib.optionalAttrs (goPackage != null) { go = golang.repository; }
@@ -183,6 +186,15 @@ let
   java = callPackage ./java-projections.nix { } {
     producer = builtProject;
     inherit javaPackage;
+  };
+  javaGrpc = callPackage ./java-grpc-projections.nix { } {
+    producer = builtProject;
+    inherit
+      java
+      javaPackage
+      javaGrpcPackage
+      javaGrpcRuntime
+      ;
   };
   kotlin = callPackage ../buf-kotlin-products { } {
     producer = builtProject;
@@ -233,6 +245,10 @@ let
 in
 assert javaPackage == null || java.validated;
 assert
+  javaGrpcPackage == null
+  || (javaPackage != null && javaGrpc.validated)
+  || throw "buf-purifier: Java gRPC stubs require companion javaPackage messages";
+assert
   kotlinPackage == null
   || (javaPackage != null && kotlin.validated)
   || throw "buf-purifier: Kotlin bindings require matching javaPackage bindings";
@@ -279,6 +295,7 @@ assert
       inherit (kotlin) projections;
     };
   }
+  // lib.optionalAttrs (javaGrpcPackage != null) { java-grpc-bindings = javaGrpc; }
   // lib.optionalAttrs (goPackage != null) {
     go-bindings = golang.generated // {
       projections.go = golang.repository;

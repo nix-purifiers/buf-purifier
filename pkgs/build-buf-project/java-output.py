@@ -27,7 +27,7 @@ def command(out, label, args):
     return result.stdout.strip()
 
 
-def publish(out, group, artifact, version, jar, dependency=None):
+def publish(out, group, artifact, version, jar, dependencies=()):
     # The shared adapter retains native Ivy and projects its representable
     # dependency graph into Maven, with one identity for both views.
     directory = out / "repository" / group / artifact / version
@@ -37,9 +37,10 @@ def publish(out, group, artifact, version, jar, dependency=None):
     ET.SubElement(root, "info", organisation=group, module=artifact, revision=version)
     ET.SubElement(ET.SubElement(root, "configurations"), "conf", name="default", visibility="public")
     ET.SubElement(ET.SubElement(root, "publications"), "artifact", name=artifact, type="jar", ext="jar", conf="default")
-    if dependency:
-        group, name, revision = dependency
-        ET.SubElement(ET.SubElement(root, "dependencies"), "dependency", org=group, name=name, rev=revision, conf="default->default")
+    if dependencies:
+        graph = ET.SubElement(root, "dependencies")
+        for dep_group, name, revision in dependencies:
+            ET.SubElement(graph, "dependency", org=dep_group, name=name, rev=revision, conf="default->default")
     ET.ElementTree(root).write(directory / "ivys/ivy.xml", encoding="utf-8", xml_declaration=True)
     shutil.copyfile(jar, directory / "jars" / (artifact + ".jar"))
 
@@ -134,7 +135,7 @@ def bindings(out, producer, runtime, spec_file, javac, jar):
     if not selected:
         raise ValueError("selection contains only SDK runtime Java types")
     target, compiled = compile_jar(out, selected, javac, jar, spec["version"], runtime / "protobuf-java.jar")
-    publish(out, spec["groupId"], spec["artifactId"], spec["version"], target, ("com.google.protobuf", "protobuf-java", model["version"]))
+    publish(out, spec["groupId"], spec["artifactId"], spec["version"], target, [("com.google.protobuf", "protobuf-java", model["version"])])
     return {"kind": "native-buf-generated-java", "selection": spec, "nativeProducer": str(producer),
             "nativeConfigSha256": sha(config), "nativeImageSha256": sha(producer / "image.binpb"),
             "nativeProtocVersion": (producer / "native-protoc-version.txt").read_text().strip(),
@@ -144,14 +145,72 @@ def bindings(out, producer, runtime, spec_file, javac, jar):
             "sdkDuplicates": duplicates, "classes": compiled, "jarSha256": sha(target)}
 
 
+def grpc(out, spec_file):
+    spec = json.loads(spec_file.read_text())
+    options = spec["options"]
+    producer = Path(spec["producer"])
+    messages = Path(spec["javaBindings"])
+    runtime = Path(spec["javaRuntime"])
+    repository = Path(spec["grpcRuntime"]).resolve(strict=True)
+    graph = json.loads((repository / "purifier-runtime-modules.json").read_text())["modules"]
+    selected = {}
+    for module in graph:
+        coordinates = tuple(module[key] for key in ("group", "name", "version"))
+        if not all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", value) for value in coordinates):
+            raise ValueError("invalid Java gRPC runtime coordinate")
+        group, name, version = coordinates
+        if (group, name) in selected or (group, name) == ("com.google.protobuf", "protobuf-java"):
+            raise ValueError("Java gRPC closure repeats a module or supplies the compiler-owned Protobuf runtime")
+        path = repository / group.replace(".", "/") / name / version / f"{name}-{version}.jar"
+        if not path.resolve(strict=True).is_relative_to(repository) or not path.is_file():
+            raise ValueError("Java gRPC runtime JAR escapes its locked repository")
+        selected[group, name] = (version, path)
+    grpc_coordinates = [("io.grpc", name, spec["pluginVersion"]) for name in ("grpc-api", "grpc-protobuf", "grpc-stub")]
+    for group, name, version in grpc_coordinates:
+        if (group, name) not in selected or selected[group, name][0] != version:
+            raise ValueError("Java gRPC runtime does not match the selected generator: " + name)
+
+    schemas = (producer / "schemas").resolve(strict=True)
+    for entry in options["entrypoints"]:
+        path = Path(entry)
+        if path.is_absolute() or path.as_posix() != entry or not (schemas / path).resolve(strict=True).is_relative_to(schemas):
+            raise ValueError("Java gRPC schema entrypoint escapes the captured schema tree")
+    image = producer / "image.binpb"
+    generated = out / "generated"
+    generated.mkdir()
+    command(out, "protoc-grpc", [
+        spec["compiler"], "--descriptor_set_in=" + str(image),
+        "--plugin=protoc-gen-grpc-java=" + spec["plugin"],
+        "--grpc-java_out=@generated=omit:" + str(generated), *options["entrypoints"],
+    ])
+    sources = sorted(generated.rglob("*.java"))
+    if not sources:
+        raise ValueError("native Java gRPC generator produced no service stubs")
+    classpath = [messages / "bindings.jar", runtime / "protobuf-java.jar", *(path for _, path in selected.values())]
+    target, compiled = compile_jar(out, sources, spec["javac"], spec["jar"], options["version"],
+                                   ":".join(map(str, classpath)))
+    message_coordinates = tuple(spec["javaPackage"][key] for key in ("groupId", "artifactId", "version"))
+    protobuf_version = json.loads((runtime / "proof/model.json").read_text())["version"]
+    publish(out, options["groupId"], options["artifactId"], options["version"], target, [
+        message_coordinates, ("com.google.protobuf", "protobuf-java", protobuf_version), *grpc_coordinates,
+    ])
+    return {"kind": "native-buf-generated-java-grpc", "nativeImageSha256": sha(image),
+            "pluginVersion": spec["pluginVersion"], "classpath": {str(path): sha(path) for path in classpath},
+            "generatedSources": {str(path.relative_to(generated)): sha(path) for path in sources},
+            "classes": compiled, "jarSha256": sha(target)}
+
+
 if __name__ == "__main__":
     try:
         mode, output, *args = sys.argv[1:]
         out = Path(output)
         (out / "proof").mkdir(parents=True)
         paths = list(map(Path, args))
-        model = runtime(out, *paths) if mode == "runtime" else bindings(out, *paths)
-        model["javac"] = {"path": args[-2], "version": command(out, "javac-version", [paths[-2], "-version"])}
+        if mode == "grpc":
+            model = grpc(out, *paths)
+        else:
+            model = runtime(out, *paths) if mode == "runtime" else bindings(out, *paths)
+            model["javac"] = {"path": args[-2], "version": command(out, "javac-version", [paths[-2], "-version"])}
         (out / "proof/model.json").write_text(json.dumps(model, sort_keys=True, indent=2) + "\n")
     except (ValueError, OSError, AssertionError, KeyError) as error:
         raise SystemExit("buf-purifier: javaPackage: " + str(error))
