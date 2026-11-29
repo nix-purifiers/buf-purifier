@@ -253,6 +253,30 @@ Protobuf well-known types.
 select the immutable gem coordinates and install from the projected
 repository with ordinary RubyGems.
 
+## Generated PHP packages
+
+Configure native `protoc_builtin: php` output in `buf.gen.yaml` and
+select that directory in `buildBufProject`:
+
+```nix
+phpPackage = {
+  name = "example/schemas";
+  version = "1.0.0";
+  sourceDirectory = "gen/php";
+};
+```
+
+The builder preserves the generated namespaces and packages the matching
+pure PHP runtime from the pinned Protobuf source. Standard well-known
+types come from that runtime. Configure Buf to generate any other imported
+schemas needed by the library.
+
+`packages.php-bindings` contains the archives and their provenance catalog.
+`projections.composer.repository` supports both an artifact-directory
+repository and a `file://` Composer repository. Use the immutable
+coordinates in `projections.composer.catalog` to select the bindings.
+The generated package requires the exact projected Protobuf PHP runtime.
+
 ## Generated JavaScript and TypeScript bindings
 
 Select a module generated from the locked Buf image and supply the
