@@ -55,22 +55,34 @@ def build(spec, output):
     if not sources:
         raise ValueError("no owned Dart schemas selected")
 
+    grpc = spec.get("grpcRuntime")
+    dependencies = {"protobuf": spec["runtime"]["version"]}
+    if grpc:
+        grpc_manifest = yaml.safe_load((Path(grpc["source"]) / "pubspec.yaml").read_text())
+        if grpc_manifest["name"] != "grpc" or str(grpc_manifest["version"]) != grpc["version"]:
+            raise ValueError("unexpected Dart gRPC runtime identity")
+        if not any(graph[name].service for name in sources):
+            raise ValueError("Dart gRPC needs at least one service in the selected schema graph")
+        dependencies["grpc"] = grpc["version"]
+
     package = output / "package"
     generated = package / "lib"
     generated.mkdir(parents=True)
     subprocess.run([
         spec["compiler"], f"--descriptor_set_in={image}",
-        f"--plugin=protoc-gen-dart={spec['plugin']}", f"--dart_out={generated}",
+        f"--plugin=protoc-gen-dart={spec['plugin']}", f"--dart_out={'grpc:' if grpc else ''}{generated}",
         *sorted(sources),
     ], check=True)
     for name in sources:
         if not (generated / PurePosixPath(name).with_suffix(".pb.dart")).is_file():
             raise ValueError(f"missing native Dart output: {name}")
+        if grpc and graph[name].service and not (generated / PurePosixPath(name).with_suffix(".pbgrpc.dart")).is_file():
+            raise ValueError(f"missing native Dart gRPC output: {name}")
 
     (package / "pubspec.yaml").write_text(yaml.safe_dump({
         **spec["package"],
         "environment": {"sdk": manifest["environment"]["sdk"]},
-        "dependencies": {"protobuf": spec["runtime"]["version"]},
+        "dependencies": dependencies,
     }, sort_keys=False))
     (output / "catalog.json").write_text(json.dumps({
         "format": "pub",
@@ -78,6 +90,7 @@ def build(spec, output):
         "schemas": sources,
         "wellKnownRuntimeFiles": well_known,
         "runtimeVersion": spec["runtime"]["version"],
+        **({"grpcRuntimeVersion": grpc["version"]} if grpc else {}),
         "generated": {file.relative_to(generated).as_posix(): sha256(file)
                       for file in sorted(generated.rglob("*.dart"))},
     }, sort_keys=True, indent=2) + "\n")

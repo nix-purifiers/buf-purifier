@@ -49,6 +49,7 @@
   dartPackage ? null,
   dartPlugin ? null,
   dartRuntime ? null,
+  dartGrpcRuntime ? null,
   nativeBuildInputs ? [ ],
   doCheck ? false,
   checkCommand ? "",
@@ -259,6 +260,7 @@ let
       dartPackage
       dartPlugin
       dartRuntime
+      dartGrpcRuntime
       ;
   };
   project = builtProject // {

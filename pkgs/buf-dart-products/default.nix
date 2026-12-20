@@ -11,22 +11,30 @@
   dartPackage,
   dartPlugin,
   dartRuntime,
+  dartGrpcRuntime,
 }:
 let
+  grpc = dartPackage.grpc or false;
+  validRuntime =
+    runtime:
+    builtins.isAttrs runtime
+    && builtins.isString (runtime.version or null)
+    && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" runtime.version != null
+    && lib.isDerivation (runtime.source or null);
   valid =
     builtins.isAttrs dartPackage
     &&
-      builtins.attrNames dartPackage == [
+      builtins.attrNames (removeAttrs dartPackage [ "grpc" ]) == [
         "name"
         "version"
       ]
+    && builtins.isBool grpc
     && builtins.match "[a-z][a-z0-9_]*" dartPackage.name != null
     && dartPackage.name != "protobuf"
     && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" dartPackage.version != null
-    && builtins.isAttrs dartRuntime
-    && builtins.match "[0-9]+[.][0-9]+[.][0-9]+" dartRuntime.version != null
+    && validRuntime dartRuntime
+    && (!grpc || (dartPackage.name != "grpc" && validRuntime dartGrpcRuntime))
     && lib.isDerivation dartPlugin
-    && lib.isDerivation dartRuntime.source
     && schemaEntrypoints != [ ];
   python = python3.withPackages (ps: [
     ps.protobuf
@@ -36,16 +44,19 @@ let
     runCommand "buf-generated-dart-package"
       {
         nativeBuildInputs = [ python ];
-        spec = builtins.toJSON {
-          inherit producer schemaEntrypoints;
-          package = dartPackage;
-          runtime = {
-            inherit (dartRuntime) version;
-            source = toString dartRuntime.source;
-          };
-          compiler = "${protobuf}/bin/protoc";
-          plugin = "${dartPlugin}/bin/protoc-gen-dart";
-        };
+        spec = builtins.toJSON (
+          {
+            inherit producer schemaEntrypoints;
+            package = removeAttrs dartPackage [ "grpc" ];
+            runtime = {
+              inherit (dartRuntime) version;
+              source = toString dartRuntime.source;
+            };
+            compiler = "${protobuf}/bin/protoc";
+            plugin = "${dartPlugin}/bin/protoc-gen-dart";
+          }
+          // lib.optionalAttrs grpc { grpcRuntime = dartGrpcRuntime; }
+        );
         passAsFile = [ "spec" ];
       }
       ''
